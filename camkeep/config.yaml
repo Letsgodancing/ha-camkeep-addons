@@ -13,7 +13,7 @@ host_network: true
 map:
   - config:rw
   - media:rw
-webui: "http://[HOST]:9110/"
+webui: "http://[HOST]:[PORT:9110]/"
 ports:
   9110/tcp: 9110
   1984/tcp: 1984
