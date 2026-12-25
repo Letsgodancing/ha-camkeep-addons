@@ -8,10 +8,22 @@ rm -rf /app/config /app/records
 ln -s /data/camkeep/config /app/config
 ln -s /media/camkeep/records /app/records
 
-# 从 Supervisor 的 options.json 读取初始管理员密码
+# 适配 Home Assistant Ingress（侧边栏）：让前端识别 /api/hassio_ingress/<token> 前缀
+if [ -f /app/template/index.html ] && grep -q "startsWith('/app/camkeep')" /app/template/index.html; then
+  sed -i "s#var prefix = path.startsWith('/app/camkeep') ? '/app/camkeep' : '';#var m = path.match(/^\\\\/api\\\\/hassio_ingress\\\\/[^\\\\/]+/); var prefix = m ? m[0] : (path.startsWith('/app/camkeep') ? '/app/camkeep' : '');#" /app/template/index.html
+fi
+
+# 从 Supervisor 的 options.json 读取管理员密码；留空表示免登录（家里人打开即看）
+PASSWORD=""
 if [ -f /data/options.json ]; then
   PASSWORD=$(sed -n 's/.*"auth_password"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' /data/options.json | head -n 1)
-  [ -n "$PASSWORD" ] && export CAMKEEP_AUTH_PASSWORD="$PASSWORD"
+fi
+
+if [ -n "$PASSWORD" ]; then
+  export CAMKEEP_AUTH_PASSWORD="$PASSWORD"
+else
+  # 免登录模式：清掉旧版本可能留下的用户文件，否则仍会弹登录页
+  rm -f /app/config/users.json
 fi
 
 export TZ="${TZ:-Asia/Shanghai}"
