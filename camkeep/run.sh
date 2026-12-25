@@ -13,6 +13,16 @@ if [ -f /app/template/index.html ] && grep -q "startsWith('/app/camkeep')" /app/
   sed -i "s#var prefix = path.startsWith('/app/camkeep') ? '/app/camkeep' : '';#var m = path.match(/^\\\\/api\\\\/hassio_ingress\\\\/[^\\\\/]+/); var prefix = m ? m[0] : (path.startsWith('/app/camkeep') ? '/app/camkeep' : '');#" /app/template/index.html
 fi
 
+# 隐藏云台面板（hide_ptz option，默认开；非云台摄像头用不到）
+HIDE_PTZ="true"
+if [ -f /data/options.json ]; then
+  P=$(sed -n 's/.*"hide_ptz"[[:space:]]*:[[:space:]]*\([a-z]*\).*/\1/p' /data/options.json | head -n 1)
+  [ -n "$P" ] && HIDE_PTZ="$P"
+fi
+if [ "$HIDE_PTZ" = "true" ] && [ -f /app/template/index.html ] && ! grep -q "camkeep-hide-ptz" /app/template/index.html; then
+  sed -i 's|</head>|<style id="camkeep-hide-ptz">#ptz-panel,#mobilePtzDock{display:none!important}</style></head>|' /app/template/index.html
+fi
+
 # 从 Supervisor 的 options.json 读取管理员密码；留空表示免登录（家里人打开即看）
 PASSWORD=""
 if [ -f /data/options.json ]; then
