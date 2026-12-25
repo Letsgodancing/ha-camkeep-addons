@@ -1,13 +1,14 @@
 <!-- camkeep-mobile-tweaks -->
 <style>
-/* 手机竖屏全屏时若系统没自动横屏，兜底把全屏画面旋转 90° 铺满 */
 @media (orientation: portrait) {
   iframe:fullscreen,
   iframe:-webkit-full-screen,
   [id^="cell-"]:fullscreen,
   [id^="cell-"]:-webkit-full-screen,
   #video-wrapper:fullscreen,
-  #video-wrapper:-webkit-full-screen {
+  #video-wrapper:-webkit-full-screen,
+  :fullscreen,
+  :-webkit-full-screen {
     position: fixed !important;
     top: 50% !important;
     left: 50% !important;
@@ -23,44 +24,52 @@
   var mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
   if (!mobile) return;
 
-  function anyFullscreen() {
-    var f = document.fullscreenElement || document.webkitFullscreenElement;
-    if (f) return true;
-    var ifs = document.querySelectorAll('iframe');
-    for (var i = 0; i < ifs.length; i++) {
-      try {
-        var d = ifs[i].contentDocument;
-        if (d && (d.fullscreenElement || d.webkitFullscreenElement)) return true;
-      } catch (e) {}
-    }
-    return false;
-  }
+  var CSS = '@media (orientation: portrait){ video:fullscreen, video:-webkit-full-screen, :fullscreen, :-webkit-full-screen { position: fixed !important; top: 50% !important; left: 50% !important; width: 100vh !important; height: 100vw !important; transform: translate(-50%, -50%) rotate(90deg) !important; transform-origin: center center !important; } }';
 
-  function lockLandscape() {
+  function lockLandscape(win) {
     try {
-      if (screen.orientation && screen.orientation.lock) {
-        var p = screen.orientation.lock('landscape');
+      var s = (win && win.screen) || screen;
+      var o = s && s.orientation;
+      if (o && o.lock) {
+        var p = o.lock('landscape');
         if (p && p.catch) p.catch(function () {});
       }
     } catch (e) {}
   }
 
-  function unlockOrientation() {
+  function unlockOrientation(win) {
     try {
-      if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+      var s = (win && win.screen) || screen;
+      if (s && s.orientation && s.orientation.unlock) s.orientation.unlock();
     } catch (e) {}
   }
 
   function sync() {
-    if (anyFullscreen()) lockLandscape();
-    else unlockOrientation();
+    var f = document.fullscreenElement || document.webkitFullscreenElement;
+    if (f) { lockLandscape(window); return; }
+    var ifs = document.querySelectorAll('iframe');
+    for (var i = 0; i < ifs.length; i++) {
+      try {
+        var d = ifs[i].contentDocument;
+        if (d && (d.fullscreenElement || d.webkitFullscreenElement)) {
+          lockLandscape(window);
+          lockLandscape(ifs[i].contentWindow);
+          return;
+        }
+      } catch (e) {}
+    }
+    unlockOrientation(window);
   }
 
   function bindIframe(fr) {
     try {
       var d = fr.contentDocument;
-      if (!d || d.__camkeepFsBound) return;
+      if (!d || !d.head || d.__camkeepFsBound) return;
       d.__camkeepFsBound = true;
+      var st = d.createElement('style');
+      st.setAttribute('data-camkeep', 'rotate');
+      st.textContent = CSS;
+      d.head.appendChild(st);
       ['fullscreenchange', 'webkitfullscreenchange'].forEach(function (ev) {
         d.addEventListener(ev, sync);
       });
@@ -82,5 +91,6 @@
   }).observe(document.documentElement, { childList: true, subtree: true });
 
   document.querySelectorAll('iframe').forEach(bindIframe);
+  window.addEventListener('resize', sync);
 })();
 </script>
