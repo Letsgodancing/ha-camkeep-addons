@@ -1,9 +1,9 @@
 name: CamKeep
-version: "1.0.1"
+version: "1.0.2"
 slug: camkeep
 description: 轻量中文 NVR，支持 ONVIF 摄像头事件触发录像与 24H 时间轴回放
 url: https://github.com/r0n9/camkeep
-image: ghcr.chenby.cn/letsgodancing/camkeep
+image: ghcr.nju.edu.cn/letsgodancing/camkeep
 arch:
   - amd64
   - aarch64
@@ -11,6 +11,11 @@ startup: services
 boot: auto
 init: false
 host_network: true
+ingress: true
+ingress_port: 9110
+ingress_entry: /
+panel_icon: mdi:cctv
+panel_title: CamKeep
 map:
   - config:rw
   - media:rw
@@ -28,6 +33,6 @@ ports_description:
   8555/tcp: WebRTC (TCP)
   8555/udp: WebRTC (UDP)
 options:
-  auth_password: admin
+  auth_password: ""
 schema:
-  auth_password: str
+  auth_password: str?
