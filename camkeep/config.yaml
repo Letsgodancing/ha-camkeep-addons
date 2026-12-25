@@ -3,7 +3,7 @@ version: "1.0.1"
 slug: camkeep
 description: 轻量中文 NVR，支持 ONVIF 摄像头事件触发录像与 24H 时间轴回放
 url: https://github.com/r0n9/camkeep
-image: ghcr.chenby.cn/letsgodancing/camkeep:latest
+image: ghcr.chenby.cn/letsgodancing/camkeep
 arch:
   - amd64
   - aarch64
