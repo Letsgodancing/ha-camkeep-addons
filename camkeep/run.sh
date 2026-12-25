@@ -28,6 +28,11 @@ if [ -f /app/camkeep-tweaks.html ] && [ -f /app/template/index.html ] && ! grep 
   cat /app/camkeep-tweaks.html >> /app/template/index.html
 fi
 
+# 单摄像头时自动选中（录像页不再提示「请先选择实时节点」）
+if [ -f /app/static/js/camera-nodes.js ] && ! grep -q "camkeep-autoselect" /app/static/js/camera-nodes.js; then
+  awk '{ print } /if \(cameras\.length === 0 && !currentSelectedCam\)/ { print "        if (cameras.length === 1 && !currentSelectedCam) { /* camkeep-autoselect */ try { selectCamera(cameras[0][0]); } catch (e) {} }" }' /app/static/js/camera-nodes.js > /tmp/camera-nodes.js && mv /tmp/camera-nodes.js /app/static/js/camera-nodes.js
+fi
+
 # 从 Supervisor 的 options.json 读取管理员密码；留空表示免登录（家里人打开即看）
 PASSWORD=""
 if [ -f /data/options.json ]; then
