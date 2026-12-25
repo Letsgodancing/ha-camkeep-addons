@@ -23,6 +23,11 @@ if [ "$HIDE_PTZ" = "true" ] && [ -f /app/template/index.html ] && ! grep -q "cam
   sed -i 's|</head>|<style id="camkeep-hide-ptz">#ptz-panel,#mobilePtzDock{display:none!important}</style></head>|' /app/template/index.html
 fi
 
+# 手机全屏自动横屏（页面末尾追加 tweaks：横屏兜底 CSS + orientation.lock 脚本）
+if [ -f /app/camkeep-tweaks.html ] && [ -f /app/template/index.html ] && ! grep -q "camkeep-mobile-tweaks" /app/template/index.html; then
+  cat /app/camkeep-tweaks.html >> /app/template/index.html
+fi
+
 # 从 Supervisor 的 options.json 读取管理员密码；留空表示免登录（家里人打开即看）
 PASSWORD=""
 if [ -f /data/options.json ]; then
