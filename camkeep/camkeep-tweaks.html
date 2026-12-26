@@ -117,3 +117,23 @@
   window.addEventListener('load', pick);
 })();
 </script>
+<style id="camkeep-force-classic-css">
+.theme-seg-btn[data-skin],
+.theme-menu-group:has([data-skin]) { display: none !important; }
+</style>
+<script id="camkeep-force-classic-js">
+(function () {
+  function forceClassic() {
+    try {
+      localStorage.setItem('camkeep-skin', 'classic');
+      document.documentElement.dataset.skin = 'classic';
+      var link = document.getElementById('neuStyle');
+      if (link) link.disabled = true;
+      if (typeof window.syncThemeSegments === 'function') window.syncThemeSegments();
+    } catch (e) {}
+  }
+  window.setSkin = function () { forceClassic(); };
+  forceClassic();
+  setInterval(forceClassic, 1500);
+})();
+</script>
