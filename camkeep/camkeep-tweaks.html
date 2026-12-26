@@ -99,6 +99,7 @@
   var done = false;
   function pick() {
     if (done) return;
+    if (document.readyState !== 'complete') return;
     try {
       if (typeof window.selectCamera !== 'function') return;
       var cur = typeof window.getCurrentSelectedCam === 'function' ? window.getCurrentSelectedCam() : '';
@@ -109,6 +110,9 @@
         var id = entries[0] && (entries[0].id || entries[0][0]);
         if (!id) return;
         done = true;
+        if (typeof window.previewLive === 'function') {
+          try { window.previewLive(id); return; } catch (e) {}
+        }
         window.selectCamera(id);
       }
     } catch (e) {}
