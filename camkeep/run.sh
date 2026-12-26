@@ -40,6 +40,11 @@ if [ -f "$CN" ] && ! grep -q "camkeep-autoselect" "$CN"; then
   fi
 fi
 
+# 主题写死「原始」：不加载拟态样式表
+if [ -f /app/template/index.html ] && grep -q 'id="neuStyle"' /app/template/index.html; then
+  sed -i '/id="neuStyle"/d' /app/template/index.html
+fi
+
 # 从 Supervisor 的 options.json 读取管理员密码；留空表示免登录（家里人打开即看）
 PASSWORD=""
 if [ -f /data/options.json ]; then
