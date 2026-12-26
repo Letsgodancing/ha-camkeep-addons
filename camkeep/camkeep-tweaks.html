@@ -94,3 +94,26 @@
   window.addEventListener('resize', sync);
 })();
 </script>
+<script>
+(function () {
+  var done = false;
+  function pick() {
+    if (done) return;
+    try {
+      if (typeof window.selectCamera !== 'function') return;
+      var cur = typeof window.getCurrentSelectedCam === 'function' ? window.getCurrentSelectedCam() : '';
+      if (cur) { done = true; return; }
+      var entries = typeof window.getMobileCameraEntries === 'function' ? window.getMobileCameraEntries() : [];
+      if (!entries || entries.length === 0) return;
+      if (entries.length === 1) {
+        var id = entries[0] && (entries[0].id || entries[0][0]);
+        if (!id) return;
+        done = true;
+        window.selectCamera(id);
+      }
+    } catch (e) {}
+  }
+  setInterval(pick, 800);
+  window.addEventListener('load', pick);
+})();
+</script>
