@@ -186,9 +186,16 @@ body.ck-viewer-fs { overflow: hidden !important; }
     if (!d || d.ck !== 'viewer-fs') return;
     var fr = document.querySelector('iframe[data-ck-viewer-iframe]');
     if (!fr) return;
-    fr.classList.toggle('ck-fs', !!d.on);
     document.body.classList.toggle('ck-viewer-fs', !!d.on);
-    if (!d.on) sizeFrame();
+    if (d.on) {
+      fr.classList.add('ck-fs');
+      if (fr.parentNode !== document.body) document.body.appendChild(fr);
+    } else {
+      fr.classList.remove('ck-fs');
+      var panel = document.getElementById('recordPanel');
+      if (panel && fr.parentNode !== panel) panel.insertBefore(fr, panel.firstChild);
+      sizeFrame();
+    }
   });
 
   window.addEventListener('resize', sizeFrame);
