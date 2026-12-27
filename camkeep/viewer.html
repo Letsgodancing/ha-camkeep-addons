@@ -24,22 +24,25 @@
   .bubble { position: absolute; top: 40px; left: 50%; transform: translateX(-50%); z-index: 20; background: rgba(0,0,0,.78); border: 1px solid rgba(255,255,255,.18); border-radius: 999px; padding: 4px 12px; font-size: 13px; font-variant-numeric: tabular-nums; display: none; white-space: nowrap; }
 
   .dock { flex: 0 0 auto; background: #0b1220; border: 1px solid #1e293b; border-radius: 12px; margin: 0 8px max(22px, env(safe-area-inset-bottom, 22px)); padding: 6px 10px 8px; }
-  .tl { position: relative; height: 44px; border-radius: 8px; background: #111827; overflow: hidden; touch-action: none; cursor: pointer; user-select: none; }
+  .tl { position: relative; height: 56px; border-radius: 10px; background: #111827; overflow: hidden; touch-action: none; cursor: pointer; user-select: none; }
   .tl .segs { position: absolute; inset: 0; }
-  .tl .seg { position: absolute; top: 7px; bottom: 7px; background: #2563eb; border-radius: 3px; min-width: 2px; opacity: .9; }
+  .tl .seg { position: absolute; top: 10px; bottom: 10px; background: #3b82f6; border-radius: 4px; min-width: 3px; opacity: .92; }
   .tl .seg.active { background: #f59e0b; opacity: 1; }
   .tl .cursor { position: absolute; top: 0; bottom: 0; width: 2px; background: #f8fafc; left: 100%; transform: translateX(-1px); pointer-events: none; }
   .tl .cursor.live { background: #ef4444; width: 3px; }
   .tl .cursor::after { content: ''; position: absolute; top: -1px; left: -3px; width: 8px; height: 8px; border-radius: 50%; background: inherit; }
-  .ticks { display: flex; justify-content: space-between; font-size: 10px; color: #64748b; padding: 2px 2px 0; font-variant-numeric: tabular-nums; }
-  .bar { display: flex; align-items: center; gap: 4px; margin-top: 4px; flex-wrap: nowrap; }
-  .bar button { flex: 0 0 auto; height: 34px; min-width: 34px; padding: 0 8px; border-radius: 8px; background: #1e293b; border: 1px solid #334155; color: #e2e8f0; font-size: 14px; cursor: pointer; }
-  .bar button:disabled { opacity: .35; }
-  .bar button.primary { background: #2563eb; border-color: #3b82f6; color: #fff; }
-  .bar button.live { font-size: 11px; font-weight: 800; letter-spacing: .3px; color: #f87171; }
-  .bar button.live.on { background: #7f1d1d; border-color: #ef4444; color: #fff; }
-  .bar select { flex: 0 0 auto; height: 34px; border-radius: 8px; background: #1e293b; border: 1px solid #334155; color: #e2e8f0; font-size: 12px; padding: 0 4px; }
-  .clock { flex: 1 1 auto; text-align: center; font-size: 12px; color: #cbd5e1; font-variant-numeric: tabular-nums; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .ticks { display: flex; justify-content: space-between; font-size: 11px; color: #64748b; padding: 3px 2px 0; font-variant-numeric: tabular-nums; }
+  .bar { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+  .bar.main button { flex: 1 1 0; height: 52px; border-radius: 12px; background: #1e293b; border: 1px solid #334155; color: #e2e8f0; font-size: 24px; line-height: 1; cursor: pointer; padding: 0; }
+  .bar.main button:active { transform: scale(.97); }
+  .bar.main button:disabled { opacity: .35; }
+  .bar.main button.primary { background: #2563eb; border-color: #3b82f6; color: #fff; }
+  .bar.main button.live { flex: 0 0 auto; padding: 0 14px; font-size: 14px; font-weight: 800; color: #f87171; }
+  .bar.main button.live.on { background: #7f1d1d; border-color: #ef4444; color: #fff; }
+  .bar.sub { margin-top: 6px; }
+  .bar.sub button { flex: 0 0 auto; width: 44px; height: 40px; border-radius: 10px; background: #1e293b; border: 1px solid #334155; color: #e2e8f0; font-size: 20px; cursor: pointer; padding: 0; }
+  .bar.sub select { flex: 0 0 auto; height: 40px; border-radius: 10px; background: #1e293b; border: 1px solid #334155; color: #e2e8f0; font-size: 14px; padding: 0 6px; }
+  .clock { flex: 1 1 auto; text-align: center; font-size: 15px; font-weight: 600; color: #e2e8f0; font-variant-numeric: tabular-nums; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
   .menu { position: absolute; top: 40px; right: 8px; z-index: 30; background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 4px; display: flex; flex-direction: column; min-width: 150px; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
   .menu.hidden { display: none; }
@@ -53,7 +56,8 @@
   body.fs .topbar { z-index: 45; }
   body.fs .dock { position: fixed; left: 8px; right: 8px; bottom: max(18px, env(safe-area-inset-bottom, 18px)); z-index: 50; background: rgba(2,6,23,.78); backdrop-filter: blur(6px); margin: 0; padding: 4px 8px 6px; }
   body.fs .tl { height: 34px; background: rgba(17,24,39,.75); }
-  body.fs .bar button, body.fs .bar select { height: 30px; min-width: 30px; background: rgba(30,41,59,.8); }
+  body.fs .bar.main button { height: 46px; background: rgba(30,41,59,.85); }
+  body.fs .bar.sub button, body.fs .bar.sub select { background: rgba(30,41,59,.85); }
   body.fs .ticks { display: none; }
   @media (orientation: portrait) {
     body.fs .stage iframe, body.fs .stage video { position: fixed !important; top: 50% !important; left: 50% !important; width: 100vh !important; height: 100vw !important; transform: translate(-50%, -50%) rotate(90deg) !important; }
@@ -84,13 +88,17 @@
       <div class="cursor" id="cursor"></div>
     </div>
     <div class="ticks"><span id="t0"></span><span id="t1"></span><span id="t2"></span><span id="t3"></span><span id="t4"></span></div>
-    <div class="bar">
+    <div class="bar main">
       <button id="prevEv" title="上一个事件">⏮</button>
       <button id="playBtn" class="primary" title="播放/暂停">▶</button>
       <button id="nextEv" title="下一个事件">⏭</button>
+      <button id="liveBtn" class="live" title="回到直播">● LIVE</button>
+      <button id="fsBtn" title="全屏">⛶</button>
+    </div>
+    <div class="bar sub">
       <button id="zoomOut" title="缩小时间轴">−</button>
-      <button id="zoomIn" title="放大时间轴">+</button>
       <span class="clock" id="clock">--:--</span>
+      <button id="zoomIn" title="放大时间轴">+</button>
       <select id="speed" title="倍速">
         <option value="0.5">0.5x</option>
         <option value="1">1x</option>
@@ -98,8 +106,6 @@
         <option value="2">2x</option>
         <option value="4">4x</option>
       </select>
-      <button id="liveBtn" class="live" title="回到直播">● LIVE</button>
-      <button id="fsBtn" title="全屏">⛶</button>
     </div>
   </div>
 
