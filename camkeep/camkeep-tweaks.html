@@ -209,3 +209,44 @@
   setInterval(ensure, 1000);
 })();
 </script>
+<style id="camkeep-viewer-embed-css">
+#recordPanel.ck-viewer-on { padding: 0 !important; }
+#recordPanel iframe[data-ck-viewer-iframe] { width: 100%; border: 0; display: block; border-radius: 10px; background: #000; }
+</style>
+<script id="camkeep-viewer-embed-js">
+(function () {
+  var P = (location.pathname.match(/^\/api\/hassio_ingress\/[^/]+/) || [''])[0];
+  var iframe = null;
+
+  function sizeFrame() {
+    if (!iframe) return;
+    var panel = document.getElementById('recordPanel');
+    if (!panel) return;
+    var mobile = window.matchMedia('(max-width: 900px)').matches;
+    if (mobile) {
+      iframe.style.height = Math.max(460, window.innerHeight - 170) + 'px';
+    } else {
+      iframe.style.height = Math.max(560, Math.min(window.innerHeight - 160, 760)) + 'px';
+    }
+  }
+
+  function ensureViewer() {
+    var panel = document.getElementById('recordPanel');
+    if (!panel) return;
+    if (panel.dataset.ckViewer === '1') return;
+    var kids = panel.children;
+    for (var i = 0; i < kids.length; i++) kids[i].style.display = 'none';
+    panel.classList.add('ck-viewer-on');
+    iframe = document.createElement('iframe');
+    iframe.setAttribute('data-ck-viewer-iframe', '1');
+    iframe.allow = 'autoplay; fullscreen';
+    iframe.src = P + '/static/viewer.html';
+    panel.insertBefore(iframe, panel.firstChild);
+    panel.dataset.ckViewer = '1';
+    sizeFrame();
+  }
+
+  window.addEventListener('resize', sizeFrame);
+  setInterval(ensureViewer, 1000);
+})();
+</script>
