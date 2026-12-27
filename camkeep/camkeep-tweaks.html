@@ -141,3 +141,71 @@
   setInterval(forceClassic, 1500);
 })();
 </script>
+<style id="camkeep-record-list-css">
+[data-record-view-mode="timeline"],
+.record24h-dock-action { display: none !important; }
+</style>
+<script id="camkeep-record-prevnext">
+(function () {
+  var bar = null;
+  var current = -1;
+  function getItems() {
+    var root = document.getElementById('recordList');
+    if (!root) return [];
+    var all = root.querySelectorAll('[data-record-path]');
+    var out = [];
+    for (var i = 0; i < all.length; i++) {
+      if (typeof all[i].__camkeepPlayRecord === 'function') out.push(all[i]);
+    }
+    return out;
+  }
+  function updateLabel(items) {
+    if (!bar) return;
+    var lab = bar.querySelector('[data-pn-label]');
+    if (!lab) return;
+    var n = items.length;
+    var pos = current < 0 ? '-' : String(current + 1);
+    var text = '';
+    if (current >= 0 && items[current]) {
+      text = (items[current].innerText || '').replace(/\s+/g, ' ').trim().slice(0, 24);
+    } else {
+      text = '共 ' + n + ' 条，按时间排列';
+    }
+    lab.textContent = pos + ' / ' + n + ' ' + text;
+  }
+  function goto(dir) {
+    var items = getItems();
+    if (!items.length) return;
+    if (current < 0) current = dir > 0 ? 0 : items.length - 1;
+    else current = (current + dir + items.length) % items.length;
+    var it = items[current];
+    try { it.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+    try { if (typeof it.__camkeepPlayRecord === 'function') it.__camkeepPlayRecord(); } catch (e) {}
+    updateLabel(items);
+  }
+  function ensure() {
+    var root = document.getElementById('recordList');
+    if (!root) return;
+    if (!bar || !bar.parentNode) {
+      bar = document.createElement('div');
+      bar.id = 'camkeep-prevnext';
+      bar.style.cssText = 'display:flex;align-items:center;gap:6px;justify-content:space-between;margin:6px 0 8px;padding:6px 8px;border-radius:8px;background:#fff;border:1px solid #e2e8f0;font-size:12px;';
+      bar.innerHTML = '<button type="button" data-pn="prev" style="padding:4px 10px;border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc;font-weight:700;color:#334155;">上一条</button><span data-pn-label style="flex:1;text-align:center;color:#475569;font-weight:600;"></span><button type="button" data-pn="next" style="padding:4px 10px;border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc;font-weight:700;color:#334155;">下一条</button>';
+      bar.addEventListener('click', function (ev) {
+        var t = ev.target;
+        while (t && t !== bar && !(t.getAttribute && t.getAttribute('data-pn'))) t = t.parentNode;
+        if (!t || t === bar) return;
+        ev.stopPropagation();
+        goto(t.getAttribute('data-pn') === 'next' ? 1 : -1);
+      });
+      root.parentNode.insertBefore(bar, root);
+    }
+    var items = getItems();
+    if (!items.length) { bar.style.display = 'none'; return; }
+    bar.style.display = 'flex';
+    if (current >= items.length) current = items.length - 1;
+    updateLabel(items);
+  }
+  setInterval(ensure, 1000);
+})();
+</script>
