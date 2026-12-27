@@ -23,7 +23,7 @@
   .hint { position: absolute; left: 10px; right: 10px; bottom: 8px; font-size: 12px; color: #cbd5e1; text-shadow: 0 1px 2px #000; z-index: 4; pointer-events: none; }
   .bubble { position: absolute; top: 40px; left: 50%; transform: translateX(-50%); z-index: 20; background: rgba(0,0,0,.78); border: 1px solid rgba(255,255,255,.18); border-radius: 999px; padding: 4px 12px; font-size: 13px; font-variant-numeric: tabular-nums; display: none; white-space: nowrap; }
 
-  .dock { flex: 0 0 auto; background: #0b1220; border-top: 1px solid #1e293b; padding: 6px 10px; padding-bottom: max(6px, env(safe-area-inset-bottom, 6px)); }
+  .dock { flex: 0 0 auto; background: #0b1220; border: 1px solid #1e293b; border-radius: 12px; margin: 0 8px max(22px, env(safe-area-inset-bottom, 22px)); padding: 6px 10px 8px; }
   .tl { position: relative; height: 44px; border-radius: 8px; background: #111827; overflow: hidden; touch-action: none; cursor: pointer; user-select: none; }
   .tl .segs { position: absolute; inset: 0; }
   .tl .seg { position: absolute; top: 7px; bottom: 7px; background: #2563eb; border-radius: 3px; min-width: 2px; opacity: .9; }
@@ -51,7 +51,7 @@
   /* fullscreen */
   body.fs .stage { position: fixed; inset: 0; z-index: 40; }
   body.fs .topbar { z-index: 45; }
-  body.fs .dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: rgba(2,6,23,.72); backdrop-filter: blur(6px); border-top: 0; padding: 4px 8px; padding-bottom: max(4px, env(safe-area-inset-bottom, 4px)); }
+  body.fs .dock { position: fixed; left: 8px; right: 8px; bottom: max(18px, env(safe-area-inset-bottom, 18px)); z-index: 50; background: rgba(2,6,23,.78); backdrop-filter: blur(6px); margin: 0; padding: 4px 8px 6px; }
   body.fs .tl { height: 34px; background: rgba(17,24,39,.75); }
   body.fs .bar button, body.fs .bar select { height: 30px; min-width: 30px; background: rgba(30,41,59,.8); }
   body.fs .ticks { display: none; }
