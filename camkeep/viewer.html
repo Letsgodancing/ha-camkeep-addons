@@ -330,10 +330,10 @@
     else v.onloadedmetadata = function () { doPlay(); };
     $('modeBadge').classList.remove('hidden');
     $('modeBadge').textContent = '回放';
-    // recentre window on this item's time
-    state.w0 = state.playEpoch - state.span / 2;
-    state.w1 = state.w0 + state.span;
-    ensureRecordsForWindow();
+    // keep window steady; only pan if the point sits near the edges
+    var edge = state.span * 0.06;
+    if (state.playEpoch < state.w0 + edge) { state.w0 = state.playEpoch - state.span * 0.12; state.w1 = state.w0 + state.span; ensureRecordsForWindow(); }
+    else if (state.playEpoch > state.w1 - edge) { state.w0 = state.playEpoch - state.span * 0.88; state.w1 = state.w0 + state.span; ensureRecordsForWindow(); }
     drawTimeline(); updateCursor(); updateButtons();
     $('hint').textContent = '';
   }
@@ -400,9 +400,8 @@
     var nx = Math.max(0, Math.min(state.spans.length - 1, cur + mult));
     if (nx === cur) return;
     state.span = state.spans[nx];
-    var anchor = state.mode === 'live' ? nowSec() : state.playEpoch;
     if (state.mode === 'live') { state.w1 = nowSec(); state.w0 = state.w1 - state.span; }
-    else { state.w0 = anchor - state.span / 2; state.w1 = state.w0 + state.span; }
+    else { var c = (state.w0 + state.w1) / 2; state.w0 = c - state.span / 2; state.w1 = state.w0 + state.span; }
     ensureRecordsForWindow();
     drawTimeline(); updateCursor();
   }
@@ -464,7 +463,7 @@
       if (nearest !== state.span) {
         state.span = nearest;
         if (state.mode === 'live') { state.w1 = nowSec(); state.w0 = state.w1 - state.span; }
-        else { var a = state.playEpoch || nowSec(); state.w0 = a - state.span / 2; state.w1 = state.w0 + state.span; }
+        else { var cc = (state.w0 + state.w1) / 2; state.w0 = cc - state.span / 2; state.w1 = state.w0 + state.span; }
         drawTimeline(); updateCursor(); $('hint').textContent = '时间轴范围: ' + spanLabel(state.span);
       }
       ev.preventDefault();
@@ -532,10 +531,13 @@
     v.addEventListener('timeupdate', function () {
       if (!state.active) return;
       state.playEpoch = state.active.s0 + (v.currentTime || 0);
-      // auto pan window if cursor near edge
-      if (state.playEpoch < state.w0 || state.playEpoch > state.w1) {
-        state.w0 = state.playEpoch - state.span / 2;
-        state.w1 = state.w0 + state.span;
+      // pan only when cursor reaches the edges
+      var pad = state.span * 0.03;
+      if (state.playEpoch < state.w0 + pad) {
+        state.w0 = state.playEpoch - state.span * 0.1; state.w1 = state.w0 + state.span;
+        ensureRecordsForWindow(); drawTimeline();
+      } else if (state.playEpoch > state.w1 - pad) {
+        state.w0 = state.playEpoch - state.span * 0.9; state.w1 = state.w0 + state.span;
         ensureRecordsForWindow(); drawTimeline();
       }
       updateCursor();
