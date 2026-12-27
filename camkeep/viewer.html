@@ -251,8 +251,13 @@
     $('clock').textContent = fmtDate(t) + ' ' + fmtTime(t) + (state.active && state.active.e0 > state.active.s0 ? ' / ' + Math.round(state.active.e0 - state.active.s0) + 's' : '');
   }
 
+  function navBase() {
+    if (state.mode === 'live') return nowSec();
+    if (state.active) return state.active.s0 + 0.5;
+    return state.playEpoch || nowSec();
+  }
   function updateButtons() {
-    var t = state.mode === 'live' ? nowSec() : (state.playEpoch || nowSec());
+    var t = navBase();
     var hasPrev = state.items.some(function (it) { return it.s0 < t - 1; });
     var hasNext = state.items.some(function (it) { return it.s0 > t + 1; });
     $('prevEv').disabled = !hasPrev;
@@ -268,6 +273,7 @@
     state.playEpoch = null;
     var v = $('video');
     try { v.pause(); } catch (e) {}
+    delete v.dataset.path;
     v.removeAttribute('src');
     v.load && v.load();
     v.style.display = 'none';
@@ -332,15 +338,22 @@
   }
 
   function nextEvent(dir) {
-    var t = state.mode === 'live' ? nowSec() : (state.playEpoch || nowSec());
+    var t = navBase();
     var items = state.items;
     if (!items.length) return;
     var target = null;
     if (dir > 0) {
       for (var i = 0; i < items.length; i++) { if (items[i].s0 > t + 1) { target = items[i]; break; } }
-      if (!target) for (var j = 0; j < items.length; j++) { if (items[j].s0 > t + 1) { target = items[j]; break; } }
+      if (target && state.active && target.path === state.active.path) target = null;
+      if (!target) {
+        for (var j = 0; j < items.length; j++) {
+          if (items[j].s0 > t + 1 && (!state.active || items[j].path !== state.active.path)) { target = items[j]; break; }
+        }
+      }
     } else {
-      for (var k = items.length - 1; k >= 0; k--) { if (items[k].s0 < t - 1) { target = items[k]; break; } }
+      for (var k = items.length - 1; k >= 0; k--) {
+        if (items[k].s0 < t - 1 && (!state.active || items[k].path !== state.active.path)) { target = items[k]; break; }
+      }
     }
     if (!target) return;
     playItem(target, 0);
