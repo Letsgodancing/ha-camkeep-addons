@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>监控</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #0b1220; color: #e5edf7; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+  a { color: #60a5fa; }
+  .app { max-width: 980px; margin: 0 auto; padding: 10px 10px 24px; }
+  .topbar { display: flex; align-items: center; gap: 8px; margin: 4px 0 8px; }
+  .topbar .title { font-size: 16px; font-weight: 700; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #64748b; display: inline-block; }
+  .dot.on { background: #22c55e; }
+  .spacer { flex: 1; }
+  .btn { background: #1e293b; border: 1px solid #334155; color: #e2e8f0; border-radius: 8px; padding: 6px 10px; font-size: 13px; cursor: pointer; }
+  .btn:active { transform: scale(0.97); }
+  .btn.primary { background: #2563eb; border-color: #3b82f6; color: #fff; }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .stage { position: relative; background: #000; border-radius: 10px; overflow: hidden; aspect-ratio: 16 / 9; width: 100%; }
+  .stage iframe, .stage video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; object-fit: contain; }
+  .stage .modeTag { position: absolute; left: 8px; top: 8px; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(0,0,0,.55); color: #fca5a5; z-index: 3; display: none; }
+  .stage.playing .modeTag { display: block; }
+  .stage .empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #64748b; font-size: 13px; }
+  .controls { display: flex; align-items: center; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .controls .time { font-variant-numeric: tabular-nums; font-size: 12px; color: #94a3b8; min-width: 92px; text-align: center; }
+  select.btn { padding: 6px 6px; }
+  .seekRow { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+  .seekRow input[type=range] { flex: 1; accent-color: #3b82f6; }
+  .days { display: flex; gap: 6px; overflow-x: auto; margin: 10px 0 6px; padding-bottom: 2px; }
+  .dayBtn { flex: 0 0 auto; padding: 4px 10px; border-radius: 999px; border: 1px solid #334155; background: #111827; color: #cbd5e1; font-size: 12px; cursor: pointer; }
+  .dayBtn.active { background: #1d4ed8; border-color: #3b82f6; color: #fff; }
+  .tlWrap { background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 8px 10px 6px; margin-top: 8px; }
+  .tl { position: relative; height: 42px; border-radius: 6px; background: #111827; overflow: hidden; cursor: pointer; }
+  .tl .seg { position: absolute; top: 6px; bottom: 6px; background: #2563eb; border-radius: 3px; min-width: 2px; opacity: .92; }
+  .tl .seg.active { background: #f59e0b; opacity: 1; }
+  .tl .cursor { position: absolute; top: 0; bottom: 0; width: 2px; background: #f8fafc; opacity: .85; display: none; pointer-events: none; }
+  .tlTicks { display: flex; justify-content: space-between; font-size: 10px; color: #64748b; margin-top: 2px; }
+  .listTitle { display: flex; align-items: center; gap: 8px; margin: 12px 0 6px; font-size: 13px; color: #94a3b8; }
+  .list { display: flex; flex-direction: column; gap: 6px; }
+  .item { display: flex; align-items: center; gap: 8px; background: #0f172a; border: 1px solid #1e293b; border-radius: 8px; padding: 8px 10px; cursor: pointer; font-size: 13px; }
+  .item:hover { border-color: #3b82f6; }
+  .item.active { border-color: #f59e0b; background: #1c1917; }
+  .item .t { font-variant-numeric: tabular-nums; font-weight: 700; color: #e2e8f0; flex: 0 0 auto; }
+  .item .meta { color: #94a3b8; font-size: 12px; flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .item .del { flex: 0 0 auto; color: #64748b; padding: 2px 6px; border-radius: 6px; }
+  .item .del:hover { color: #f87171; background: #1f2937; }
+  .hint { color: #64748b; font-size: 12px; }
+  .vfull { position: fixed !important; inset: 0 !important; z-index: 99999; border-radius: 0 !important; aspect-ratio: auto !important; width: 100vw !important; height: 100vh !important; }
+  body.locked { overflow: hidden; }
+  @media (orientation: portrait) {
+    .vfull video, .vfull iframe { position: fixed !important; top: 50% !important; left: 50% !important; width: 100vh !important; height: 100vw !important; transform: translate(-50%, -50%) rotate(90deg) !important; }
+  }
+  .fsbar { display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 100000; background: rgba(0,0,0,.65); padding: 6px 10px env(safe-area-inset-bottom, 6px); }
+  body.isFull .fsbar { display: flex; gap: 6px; align-items: center; justify-content: center; }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="topbar">
+    <span class="title">监控</span>
+    <span class="dot" id="dot"></span>
+    <span class="hint" id="camLabel"></span>
+    <span class="spacer"></span>
+    <a class="btn" id="settingsLink" href="#" target="_top">设置</a>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="modeTag" id="modeTag">回放</div>
+    <iframe id="liveFrame" allow="autoplay; fullscreen" allowfullscreen style="display:none"></iframe>
+    <video id="video" playsinline controls style="display:none"></video>
+    <div class="empty" id="stageEmpty">加载中…</div>
+  </div>
+
+  <div class="controls" id="controls">
+    <button class="btn" id="btnLive">直播</button>
+    <button class="btn" id="btnPrev" title="上一条">上一条</button>
+    <button class="btn primary" id="btnPlay" title="播放/暂停">播放</button>
+    <button class="btn" id="btnNext" title="下一条">下一条</button>
+    <span class="time" id="timeLabel">00:00 / 00:00</span>
+    <select class="btn" id="speedSel" title="倍速">
+      <option value="1">1x</option>
+      <option value="1.5">1.5x</option>
+      <option value="2">2x</option>
+      <option value="0.5">0.5x</option>
+    </select>
+    <button class="btn" id="btnFs" title="全屏">全屏</button>
+  </div>
+
+  <div class="seekRow">
+    <input type="range" id="seek" min="0" max="1000" value="0" step="1">
+  </div>
+
+  <div class="days" id="days"></div>
+
+  <div class="tlWrap">
+    <div class="tl" id="tl"><div class="cursor" id="tlCursor"></div></div>
+    <div class="tlTicks"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+  </div>
+
+  <div class="listTitle"><span id="listCount">录像</span><span class="hint" id="listHint"></span></div>
+  <div class="list" id="list"></div>
+  <div class="hint" id="hint" style="margin-top:10px"></div>
+</div>
+
+<div class="fsbar" id="fsbar">
+  <button class="btn" id="fsPrev">上一条</button>
+  <button class="btn primary" id="fsToggle">暂停</button>
+  <button class="btn" id="fsNext">下一条</button>
+  <button class="btn" id="fsExit">退出全屏</button>
+</div>
+
+<script>
+(function () {
+  var P = (location.pathname.match(/^\/api\/hassio_ingress\/[^/]+/) || [''])[0];
+  var el = function (id) { return document.getElementById(id); };
+  var state = { camId: '', camIds: [], items: [], allItems: [], idx: -1, mode: 'live', date: '' };
+
+  function api(path) { return P + path; }
+  function encPath(u) { return u.split('/').map(encodeURIComponent).join('/'); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function fmtHMS(sec) { sec = Math.max(0, Math.round(sec || 0)); return pad(Math.floor(sec / 3600)) + ':' + pad(Math.floor((sec % 3600) / 60)) + ':' + pad(sec % 60); }
+  function fmtShort(sec) { sec = Math.max(0, Math.round(sec || 0)); var m = Math.floor(sec / 60); if (m >= 60) return Math.floor(m / 60) + '时' + pad(m % 60) + '分'; return m + '分' + pad(sec % 60) + '秒'; }
+
+  function parseName(name) {
+    var m = String(name || '').match(/_(\d{8})_(\d{6})(?:_(\d{6}))?/);
+    if (!m) return null;
+    var d = m[1], t = m[2];
+    var hh = +t.substr(0, 2), mm = +t.substr(2, 2), ss = +t.substr(4, 2);
+    var start = hh * 3600 + mm * 60 + ss;
+    var end = start;
+    if (m[3]) { var e = m[3]; end = (+e.substr(0, 2)) * 3600 + (+e.substr(2, 2)) * 60 + (+e.substr(4, 2)); if (end < start) end = start + 1; }
+    return { dateKey: d.substr(0, 4) + '-' + d.substr(4, 2) + '-' + d.substr(6, 2), start: start, end: end };
+  }
+
+  function loadJSON(url) {
+    return fetch(api(url), { headers: { 'Accept': 'application/json' } }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    });
+  }
+
+  function guessCamIdFromPath(path) { var parts = String(path || '').split('/'); return parts.length > 1 ? parts[0] : ''; }
+
+  function loadStatus() {
+    return loadJSON('/api/status').then(function (data) {
+      var cams = [];
+      if (data && data.cameras && typeof data.cameras === 'object') { cams = Object.keys(data.cameras); }
+      else if (data && typeof data === 'object') { cams = Object.keys(data); }
+      state.camIds = cams;
+      if (!state.camId && cams.length) { state.camId = cams[0]; }
+      var cur = data && data[state.camId] ? data[state.camId] : {};
+      var online = cur.online === true || cur.state === 'online' || cur.recording === true;
+      el('dot').className = 'dot' + (online ? ' on' : '');
+      el('camLabel').textContent = state.camId || '未配置摄像头';
+      el('settingsLink').href = api('/');
+      if (!state.camId) el('stageEmpty').textContent = '没有摄像头';
+      return data;
+    }).catch(function (e) {
+      el('dot').className = 'dot';
+      el('hint').textContent = '读取状态失败: ' + e.message;
+    });
+  }
+
+  function fetchAllRecords() {
+    if (!state.camId) return Promise.resolve([]);
+    return loadJSON('/api/records/' + encodeURIComponent(state.camId)).then(function (arr) {
+      arr = Array.isArray(arr) ? arr : [];
+      var out = [];
+      arr.forEach(function (f) {
+        var info = parseName(f.name);
+        if (!info) { var dk = (String(f.path || '').match(/(\d{4}-\d{2}-\d{2})/) || [])[1] || ''; info = { dateKey: dk, start: 0, end: 0 }; }
+        out.push({ name: f.name, path: f.path, url: f.url, size: f.size, dateKey: info.dateKey, start: info.start, end: info.end, dur: Math.max(0, info.end - info.start) });
+      });
+      out.sort(function (a, b) { return a.dateKey === b.dateKey ? a.start - b.start : (a.dateKey < b.dateKey ? -1 : 1); });
+      return out;
+    }).catch(function () { return []; });
+  }
+
+  function renderDays() {
+    var counts = {};
+    state.allItems.forEach(function (it) { counts[it.dateKey] = (counts[it.dateKey] || 0) + 1; });
+    var keys = Object.keys(counts).sort();
+    if (!state.date || !counts[state.date]) state.date = keys.length ? keys[keys.length - 1] : '';
+    var box = el('days'); box.innerHTML = '';
+    keys.reverse().forEach(function (k) {
+      var b = document.createElement('button');
+      b.className = 'dayBtn' + (k === state.date ? ' active' : '');
+      b.textContent = k.slice(5) + ' (' + counts[k] + ')';
+      b.onclick = function () { state.date = k; state.idx = -1; renderDays(); renderDayItems(); };
+      box.appendChild(b);
+    });
+  }
+
+  function dayItems() { return state.allItems.filter(function (it) { return it.dateKey === state.date; }); }
+
+  function renderDayItems() {
+    state.items = dayItems();
+    renderTimeline(); renderList(); updateControls();
+  }
+
+  function renderTimeline() {
+    var tl = el('tl');
+    Array.prototype.slice.call(tl.querySelectorAll('.seg')).forEach(function (n) { n.remove(); });
+    state.items.forEach(function (it, i) {
+      var seg = document.createElement('div');
+      seg.className = 'seg' + (i === state.idx ? ' active' : '');
+      seg.style.left = (it.start / 86400 * 100) + '%';
+      var w = Math.max(it.dur, 1) / 86400 * 100;
+      seg.style.width = Math.max(w, 0.5) + '%';
+      seg.title = fmtHMS(it.start) + ' - ' + fmtHMS(it.end) + ' ' + it.size;
+      seg.dataset.idx = String(i);
+      tl.appendChild(seg);
+    });
+  }
+
+  function renderList() {
+    var box = el('list'); box.innerHTML = '';
+    el('listCount').textContent = '录像 ' + state.items.length + ' 条';
+    el('listHint').textContent = state.date || '';
+    state.items.forEach(function (it, i) {
+      var row = document.createElement('div');
+      row.className = 'item' + (i === state.idx ? ' active' : '');
+      row.dataset.idx = String(i);
+      var t = document.createElement('span'); t.className = 't';
+      t.textContent = fmtHMS(it.start).slice(0, 8) + (it.end ? '-' + fmtHMS(it.end).slice(0, 8) : '');
+      var m = document.createElement('span'); m.className = 'meta';
+      m.textContent = (it.dur ? fmtShort(it.dur) : '') + ' · ' + (it.size || '');
+      var del = document.createElement('a'); del.className = 'del'; del.textContent = '删';
+      del.onclick = function (ev) { ev.stopPropagation(); deleteRecord(it); };
+      row.appendChild(t); row.appendChild(m); row.appendChild(del);
+      row.onclick = function () { playIndex(i); };
+      box.appendChild(row);
+    });
+    if (!state.items.length) {
+      var e = document.createElement('div'); e.className = 'hint';
+      e.textContent = state.allItems.length ? '这一天没有录像，换个日期看看' : '还没有录像';
+      box.appendChild(e);
+    }
+  }
+
+  function markActive() {
+    Array.prototype.slice.call(el('list').children).forEach(function (n, i) { n.classList && n.classList.toggle('active', i === state.idx); });
+    Array.prototype.slice.call(el('tl').querySelectorAll('.seg')).forEach(function (n, i) { n.classList.toggle('active', i === state.idx); });
+    var row = el('list').querySelector('.item.active');
+    if (row && row.scrollIntoView) { try { row.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
+    updateControls();
+  }
+
+  function updateControls() {
+    var has = state.items.length > 0;
+    el('btnPrev').disabled = !has;
+    el('btnNext').disabled = !has;
+    el('btnPlay').disabled = !has && state.mode !== 'playback';
+    el('btnPlay').textContent = el('video').paused ? '播放' : '暂停';
+    el('fsToggle').textContent = el('video').paused ? '播放' : '暂停';
+  }
+
+  function showMode(mode) {
+    state.mode = mode;
+    var live = mode === 'live';
+    el('liveFrame').style.display = live ? '' : 'none';
+    el('video').style.display = live ? 'none' : '';
+    el('stage').classList.toggle('playing', !live);
+    el('modeTag').textContent = '回放';
+    if (live) {
+      el('stageEmpty').style.display = 'none';
+      startLive();
+    } else {
+      el('stageEmpty').style.display = 'none';
+    }
+    updateControls();
+  }
+
+  function startLive() {
+    if (!state.camId) return;
+    var fr = el('liveFrame');
+    var src = api('/stream.html?src=' + encodeURIComponent(state.camId));
+    if (fr.getAttribute('src') !== src) fr.setAttribute('src', src);
+    el('stageEmpty').style.display = 'none';
+  }
+
+  function playIndex(i, seekSec) {
+    if (!state.items.length) return;
+    i = Math.max(0, Math.min(state.items.length - 1, i));
+    state.idx = i;
+    var it = state.items[i];
+    var v = el('video');
+    showMode('playback');
+    v.src = api(encPath(it.url));
+    v.playbackRate = parseFloat(el('speedSel').value) || 1;
+    v.onloadedmetadata = function () {
+      if (typeof seekSec === 'number' && seekSec > 0) { try { v.currentTime = Math.min(seekSec, v.duration || seekSec); } catch (e) {} }
+      v.play().catch(function () {});
+    };
+    v.onended = function () { if (state.idx < state.items.length - 1) playIndex(state.idx + 1); };
+    markActive();
+  }
+
+  function nextItem() { if (!state.items.length) return; if (state.idx < 0) { playIndex(0); return; } playIndex((state.idx + 1) % state.items.length); }
+  function prevItem() { if (!state.items.length) return; if (state.idx < 0) { playIndex(state.items.length - 1); return; } playIndex((state.idx - 1 + state.items.length) % state.items.length); }
+
+  function deleteRecord(it) {
+    if (!confirm('删除 ' + it.name + ' ?')) return;
+    fetch(api('/api/record?path=' + encodeURIComponent(it.path)), { method: 'DELETE' }).then(function (r) {
+      if (!r.ok) throw new Error('删除失败 ' + r.status);
+      state.allItems = state.allItems.filter(function (x) { return x.path !== it.path; });
+      renderDays(); renderDayItems();
+    }).catch(function (e) { alert(e.message); });
+  }
+
+  function togglePlay() {
+    var v = el('video');
+    if (state.mode !== 'playback') { if (state.items.length) playIndex(state.idx >= 0 ? state.idx : 0); return; }
+    if (v.paused) v.play().catch(function () {}); else v.pause();
+  }
+
+  function toggleFullscreen() {
+    var on = document.body.classList.toggle('isFull');
+    var stage = el('stage');
+    stage.classList.toggle('vfull', on);
+    document.body.classList.toggle('locked', on);
+    if (on) {
+      try { if (screen.orientation && screen.orientation.lock) { var p = screen.orientation.lock('landscape'); if (p && p.catch) p.catch(function () {}); } } catch (e) {}
+      try { if (stage.requestFullscreen) stage.requestFullscreen().catch(function () {}); } catch (e) {}
+      if (state.mode === 'playback') el('video').play().catch(function () {});
+    } else {
+      try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {}); } catch (e) {}
+      try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+    }
+  }
+
+  function bind() {
+    el('btnLive').onclick = function () { state.idx = -1; markActive(); showMode('live'); };
+    el('btnPrev').onclick = prevItem;
+    el('btnNext').onclick = nextItem;
+    el('btnPlay').onclick = togglePlay;
+    el('btnFs').onclick = toggleFullscreen;
+    el('fsPrev').onclick = prevItem;
+    el('fsNext').onclick = nextItem;
+    el('fsToggle').onclick = togglePlay;
+    el('fsExit').onclick = toggleFullscreen;
+    el('speedSel').onchange = function () { el('video').playbackRate = parseFloat(el('speedSel').value) || 1; };
+
+    var tl = el('tl');
+    tl.onclick = function (ev) {
+      if (!state.items.length) return;
+      var rect = tl.getBoundingClientRect();
+      var t = Math.max(0, Math.min(86400, (ev.clientX - rect.left) / rect.width * 86400));
+      var best = 0, bestD = Infinity, seek = 0;
+      state.items.forEach(function (it, i) {
+        if (t >= it.start && t <= it.end) { best = i; bestD = -1; seek = t - it.start; return; }
+        var d = t < it.start ? it.start - t : t - it.end;
+        if (bestD >= 0 && d < bestD) { bestD = d; best = i; seek = t < it.start ? 0 : (it.end - it.start); }
+      });
+      playIndex(best, Math.max(0, seek));
+    };
+
+    var v = el('video');
+    v.addEventListener('timeupdate', function () {
+      var d = v.duration || 0;
+      el('timeLabel').textContent = fmtHMS(v.currentTime) + ' / ' + fmtHMS(d);
+      if (d > 0) el('seek').value = String(Math.round(v.currentTime / d * 1000));
+      var it = state.items[state.idx];
+      if (it && it.dur > 0) {
+        var cur = el('tlCursor');
+        cur.style.display = 'block';
+        cur.style.left = ((it.start + (v.currentTime / d) * it.dur) / 86400 * 100) + '%';
+      }
+    });
+    v.addEventListener('play', updateControls);
+    v.addEventListener('pause', updateControls);
+    el('seek').oninput = function () {
+      var d = v.duration || 0;
+      if (d > 0) v.currentTime = d * (+el('seek').value / 1000);
+    };
+    document.addEventListener('keydown', function (ev) {
+      if (ev.target && /INPUT|SELECT|TEXTAREA/.test(ev.target.tagName)) return;
+      if (ev.key === 'ArrowRight') nextItem();
+      else if (ev.key === 'ArrowLeft') prevItem();
+      else if (ev.key === ' ') { ev.preventDefault(); togglePlay(); }
+    });
+    document.addEventListener('fullscreenchange', function () {
+      if (!document.fullscreenElement && document.body.classList.contains('isFull')) {
+        // user exited native fullscreen via Esc
+        document.body.classList.remove('isFull', 'locked');
+        el('stage').classList.remove('vfull');
+      }
+    });
+  }
+
+  function boot() {
+    bind();
+    loadStatus().then(function () {
+      if (!state.camId) return;
+      showMode('live');
+      return fetchAllRecords().then(function (items) {
+        state.allItems = items;
+        renderDays();
+        renderDayItems();
+      });
+    });
+    setInterval(function () { loadStatus(); }, 15000);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+</script>
+</body>
+</html>
