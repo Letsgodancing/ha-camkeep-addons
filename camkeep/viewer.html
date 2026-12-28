@@ -26,18 +26,9 @@
   .bubble { position: absolute; top: 40px; left: 50%; transform: translateX(-50%); z-index: 20; background: rgba(0,0,0,.78); border: 1px solid rgba(255,255,255,.18); border-radius: 999px; padding: 4px 12px; font-size: 13px; font-variant-numeric: tabular-nums; display: none; white-space: nowrap; }
 
   .dock { position: relative; flex: 0 0 auto; background: #0b1220; border: 1px solid #1e293b; border-radius: 12px; margin: 0 8px max(22px, env(safe-area-inset-bottom, 22px)); padding: 6px 10px 8px; }
-  .daybar { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
-  .daybar .daynav { width: 30px; height: 28px; border-radius: 8px; background: #1e293b; border: 1px solid #334155; color: #e2e8f0; font-size: 18px; line-height: 1; cursor: pointer; padding: 0; }
-  .daybar .daynav:disabled { opacity: .3; }
-  .daybar .daypickbtn { height: 28px; padding: 0 10px; border-radius: 8px; background: #1e293b; border: 1px solid #334155; color: #f1f5f9; font-size: 13px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 4px; }
-  .daybar .caret { font-size: 10px; color: #94a3b8; }
-  .daymeta { flex: 1; text-align: right; font-size: 11px; color: #94a3b8; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-
   .tl { position: relative; height: 56px; border-radius: 10px; background: #111827; overflow: hidden; touch-action: none; cursor: pointer; user-select: none; }
   .tl .segs { position: absolute; inset: 0; }
-  .tl .seg { position: absolute; height: 16px; background: #3b82f6; border-radius: 3px; min-width: 2px; opacity: .92; }
-  .tl .seg.r0 { top: 8px; }
-  .tl .seg.r1 { top: 30px; }
+  .tl .seg { position: absolute; top: 12px; bottom: 12px; background: #3b82f6; border-radius: 3px; min-width: 2px; opacity: .92; }
   .tl .seg.active { background: #f59e0b; opacity: 1; z-index: 2; }
   .tl .cursor { position: absolute; top: 0; bottom: 0; width: 2px; background: #f8fafc; left: 100%; transform: translateX(-1px); pointer-events: none; }
   .tl .cursor.live { background: #ef4444; width: 3px; }
@@ -51,10 +42,15 @@
   .bar.main button.dl { flex: 0 0 auto; padding: 0 10px; font-size: 12px; font-weight: 800; white-space: nowrap; }
   .bar.main button.live { flex: 0 0 auto; padding: 0 10px; font-size: 12px; font-weight: 800; color: #f87171; }
   .bar.main button.live.on { background: #7f1d1d; border-color: #ef4444; color: #fff; }
-  .bar.sub { margin-top: 6px; }
-  .bar.sub button { flex: 0 0 auto; width: 44px; height: 40px; border-radius: 10px; background: #1e293b; border: 1px solid #334155; color: #e2e8f0; font-size: 20px; cursor: pointer; padding: 0; }
-  .bar.sub select { flex: 0 0 auto; height: 40px; border-radius: 10px; background: #1e293b; border: 1px solid #334155; color: #e2e8f0; font-size: 14px; padding: 0 6px; }
-  .clock { flex: 1 1 auto; text-align: center; font-size: 14px; font-weight: 600; color: #e2e8f0; font-variant-numeric: tabular-nums; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .bar.sub { margin-top: 6px; gap: 5px; }
+  .bar.sub button { flex: 0 0 auto; height: 38px; border-radius: 10px; background: #1e293b; border: 1px solid #334155; color: #e2e8f0; font-size: 18px; cursor: pointer; padding: 0; }
+  .bar.sub button:disabled { opacity: .3; }
+  .bar.sub button.zoom { width: 36px; font-size: 20px; }
+  .bar.sub button.daynav { width: 26px; font-size: 16px; }
+  .bar.sub button.daypickbtn { padding: 0 8px; font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 3px; white-space: nowrap; }
+  .bar.sub button.daypickbtn .caret { font-size: 9px; color: #94a3b8; }
+  .bar.sub select { flex: 0 0 auto; width: 52px; height: 38px; border-radius: 10px; background: #1e293b; border: 1px solid #334155; color: #e2e8f0; font-size: 13px; padding: 0 4px; }
+  .clock { flex: 1 1 auto; min-width: 0; text-align: center; font-size: 12px; font-weight: 600; color: #e2e8f0; font-variant-numeric: tabular-nums; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
   .daypick { position: absolute; left: 0; right: 0; bottom: 100%; margin-bottom: 8px; background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 8px; box-shadow: 0 10px 40px rgba(0,0,0,.6); z-index: 60; }
   .daypick.hidden { display: none; }
@@ -80,11 +76,8 @@
   body.fs .stage { position: fixed; inset: 0; z-index: 40; }
   body.fs .topbar { z-index: 45; }
   body.fs .dock { position: fixed; left: 8px; right: 8px; bottom: max(18px, env(safe-area-inset-bottom, 18px)); z-index: 50; background: rgba(2,6,23,.78); backdrop-filter: blur(6px); margin: 0; padding: 4px 8px 6px; }
-  body.fs .daybar { display: none; }
   body.fs .tl { height: 28px; background: rgba(17,24,39,.55); }
-  body.fs .tl .seg { height: 8px; }
-  body.fs .tl .seg.r0 { top: 4px; }
-  body.fs .tl .seg.r1 { top: 15px; }
+  body.fs .tl .seg { top: 6px; bottom: 6px; }
   body.fs .bar.main { margin-top: 4px; }
   body.fs .bar.main button { height: 40px; font-size: 18px; background: rgba(30,41,59,.72); }
   body.fs .bar.main button.dl, body.fs .bar.main button.live { font-size: 11px; }
@@ -117,12 +110,6 @@
   </div>
 
   <div class="dock" id="dock">
-    <div class="daybar">
-      <button id="prevDay" class="daynav" title="前一天">‹</button>
-      <button id="dayBtn" class="daypickbtn" title="选择日期"><span id="dayText">今天</span><span class="caret">▾</span></button>
-      <button id="nextDay" class="daynav" title="后一天">›</button>
-      <span class="daymeta" id="dayMeta"></span>
-    </div>
     <div class="tl" id="tl">
       <div class="segs" id="segs"></div>
       <div class="cursor" id="cursor"></div>
@@ -137,9 +124,12 @@
       <button id="fsBtn" title="全屏">⛶</button>
     </div>
     <div class="bar sub">
-      <button id="zoomOut" title="缩小时间轴">−</button>
+      <button id="prevDay" class="daynav" title="前一天">‹</button>
+      <button id="dayBtn" class="daypickbtn" title="选择日期"><span id="dayText">今天</span><span class="caret">▾</span></button>
+      <button id="nextDay" class="daynav" title="后一天">›</button>
+      <button id="zoomOut" class="zoom" title="缩小时间轴">−</button>
       <span class="clock" id="clock">--:--</span>
-      <button id="zoomIn" title="放大时间轴">+</button>
+      <button id="zoomIn" class="zoom" title="放大时间轴">+</button>
       <select id="speed" title="倍速">
         <option value="1" selected>1x</option>
         <option value="1.5">1.5x</option>
@@ -307,33 +297,46 @@
     box.innerHTML = '';
     var W = tl.clientWidth || 320;
     var items = segItemsInWindow();
-    // 两行错开排布 + 最小间距，避免一天的录像色块糊成一团
-    var GAP = 4, MINW = 3;
-    var rows = [-1e9, -1e9];
-    items.forEach(function (it) {
-      var s = Math.max(it.s0, state.w0), e = Math.min(it.e0, state.w1);
-      var x = (s - state.w0) / (state.w1 - state.w0) * W;
-      var w = Math.max(MINW, (e - s) / (state.w1 - state.w0) * W);
-      var r = -1;
-      for (var k = 0; k < 2; k++) {
-        if (x >= rows[k] + GAP) { r = k; break; }
+    var span = Math.max(1, state.w1 - state.w0);
+    var MINW = 2;
+    if (items.length) {
+      // 单行；空间足够时给每段之间留一点间距，挤不下就直接用真实时间位置
+      var chosen = null;
+      var gaps = [3, 2, 1];
+      for (var g = 0; g < gaps.length && !chosen; g++) {
+        var gap = gaps[g];
+        var arr = [], prevR = -1e9, overflow = false;
+        for (var i = 0; i < items.length; i++) {
+          var it = items[i];
+          var s0 = Math.max(it.s0, state.w0), e0 = Math.min(it.e0, state.w1);
+          var x = (s0 - state.w0) / span * W;
+          var w = Math.max(MINW, (e0 - s0) / span * W);
+          if (x < prevR + gap) x = prevR + gap;
+          if (x + w > W) { overflow = true; break; }
+          arr.push([x, w, it]);
+          prevR = x + w;
+        }
+        if (!overflow) chosen = arr;
       }
-      if (r < 0) {
-        r = rows[0] <= rows[1] ? 0 : 1;
-        x = rows[r] + GAP;
+      if (!chosen) {
+        chosen = items.map(function (it) {
+          var s0 = Math.max(it.s0, state.w0), e0 = Math.min(it.e0, state.w1);
+          var x = (s0 - state.w0) / span * W;
+          var w = Math.max(MINW, (e0 - s0) / span * W);
+          return [x, w, it];
+        });
       }
-      if (x > W - MINW) x = Math.max(0, W - MINW);
-      if (x + w > W) w = Math.max(2, W - x);
-      rows[r] = x + w;
-      var el = document.createElement('div');
-      el.className = 'seg r' + r + (state.active && it.path === state.active.path ? ' active' : '');
-      el.style.left = x + 'px';
-      el.style.width = w + 'px';
-      el.title = fmtDate(it.s0) + ' ' + fmtTime(it.s0);
-      box.appendChild(el);
-    });
-    for (var i = 0; i < 5; i++) {
-      $('t' + i).textContent = tickLabel(epOfRatio(i / 4), i);
+      chosen.forEach(function (seg) {
+        var el = document.createElement('div');
+        el.className = 'seg' + (state.active && seg[2].path === state.active.path ? ' active' : '');
+        el.style.left = seg[0] + 'px';
+        el.style.width = seg[1] + 'px';
+        el.title = fmtDate(seg[2].s0) + ' ' + fmtTime(seg[2].s0);
+        box.appendChild(el);
+      });
+    }
+    for (var t = 0; t < 5; t++) {
+      $('t' + t).textContent = tickLabel(epOfRatio(t / 4), t);
     }
   }
 
@@ -341,20 +344,20 @@
     var c = $('cursor');
     if (state.mode === 'browse') {
       c.style.display = 'none';
-      $('clock').textContent = (state.day || '') + ' 没有在播放';
+      $('clock').textContent = '--:--';
       return;
     }
     c.style.display = '';
     if (state.mode === 'live') {
       c.classList.add('live');
       c.style.left = Math.max(0, Math.min(100, xOf(nowSec()))) + '%';
-      $('clock').textContent = fmtDate(nowSec()) + ' ' + fmtTime(nowSec()) + ' 直播';
+      $('clock').textContent = fmtTime(nowSec()) + ' 直播';
       return;
     }
     c.classList.remove('live');
     var t = state.playEpoch || nowSec();
     c.style.left = Math.max(0, Math.min(100, xOf(t))) + '%';
-    $('clock').textContent = fmtDate(t) + ' ' + fmtTime(t) + (state.active && state.active.e0 > state.active.s0 ? ' / ' + Math.round(state.active.e0 - state.active.s0) + 's' : '');
+    $('clock').textContent = fmtTime(t) + (state.active ? ' / ' + Math.round(state.active.e0 - state.active.s0) + 's' : '');
   }
 
   function navBase() {
@@ -380,12 +383,8 @@
     var today = todayKey();
     var yest = dayKeyOf(nowSec() - 86400);
     var d = new Date(key + 'T00:00:00');
-    var wd = ['日', '一', '二', '三', '四', '五', '六'][d.getDay()];
-    $('dayText').textContent = key === today ? '今天' : (key === yest ? '昨天' : (d.getMonth() + 1) + '月' + d.getDate() + '日 周' + wd);
+    $('dayText').textContent = key === today ? '今天' : (key === yest ? '昨天' : (d.getMonth() + 1) + '-' + pad(d.getDate()));
     $('nextDay').disabled = key >= today;
-    var list = dayItems(key);
-    var bytes = list.reduce(function (a, it) { return a + sizeBytes(it.size); }, 0);
-    $('dayMeta').textContent = list.length ? (list.length + ' 段 · ' + fmtSize(bytes)) : '该日无录像';
   }
 
   // ---------- modes ----------
@@ -691,46 +690,27 @@
   // ---------- day picker ----------
   function fillDayList() {
     var list = $('dayPickList');
-    list.innerHTML = '<div class="dp-empty">正在读取…</div>';
-    if (!state.camId) { list.innerHTML = '<div class="dp-empty">没有摄像头</div>'; return; }
-    var today = todayKey();
-    var start = dayKeyOf(nowSec() - 13 * 86400);
-    fetch(api('/api/records/' + encodeURIComponent(state.camId) + '?start=' + start + '&end=' + today), { headers: { 'Accept': 'application/json' } })
-      .then(function (r) { return r.ok ? r.json() : []; })
-      .then(function (arr) {
-        var map = {};
-        (Array.isArray(arr) ? arr : []).forEach(function (f) {
-          var it = parseItem(f);
-          if (!it) return;
-          var k = dayKeyOf(it.s0);
-          if (!map[k]) map[k] = { n: 0, bytes: 0 };
-          map[k].n++;
-          map[k].bytes += sizeBytes(f.size);
-        });
-        var html = '';
-        for (var i = 0; i < 14; i++) {
-          var d = new Date();
-          d.setHours(12, 0, 0, 0);
-          d.setDate(d.getDate() - i);
-          var k = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
-          var wd = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][d.getDay()];
-          var m = map[k] || { n: 0, bytes: 0 };
-          var lbl = i === 0 ? '今天' : (i === 1 ? '昨天' : (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + wd);
-          html += '<button type="button" class="dp-item' + (k === state.day ? ' on' : '') + (m.n ? '' : ' empty') + '" data-day="' + k + '">' +
-            '<span class="dp-date">' + lbl + '</span>' +
-            '<span class="dp-meta">' + (m.n ? (m.n + ' 段 · ' + fmtSize(m.bytes)) : '无录像') + '</span></button>';
-        }
-        list.innerHTML = html;
-      })
-      .catch(function () { list.innerHTML = '<div class="dp-empty">读取失败</div>'; });
+    var html = '';
+    for (var i = 0; i < 14; i++) {
+      var d = new Date();
+      d.setHours(12, 0, 0, 0);
+      d.setDate(d.getDate() - i);
+      var k = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+      var wd = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][d.getDay()];
+      var lbl = i === 0 ? '今天' : (i === 1 ? '昨天' : (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + wd);
+      html += '<button type="button" class="dp-item' + (k === state.day ? ' on' : '') + '" data-day="' + k + '">' +
+        '<span class="dp-date">' + lbl + '</span>' +
+        '<span class="dp-meta">›</span></button>';
+    }
+    list.innerHTML = html;
   }
 
   function openDayPicker() {
     var dp = $('daypick');
     if (!dp.classList.contains('hidden')) { dp.classList.add('hidden'); return; }
-    dp.classList.remove('hidden');
     $('dayPickInput').value = state.day || todayKey();
     fillDayList();
+    dp.classList.remove('hidden');
   }
 
   function bindUI() {
