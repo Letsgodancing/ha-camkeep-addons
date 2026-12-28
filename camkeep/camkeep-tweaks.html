@@ -199,8 +199,13 @@ body.ck-viewer-fs { overflow: hidden !important; }
       }
       btn.style.display = 'block';
       try {
-        var cam = (typeof window.getCurrentSelectedCam === 'function' ? window.getCurrentSelectedCam() : '') || '';
-        if (typeof window.loadRecords === 'function') window.loadRecords(cam || undefined);
+        var rl = document.getElementById('recordList');
+        var hasList = !!(rl && rl.querySelector('.record-archive-group'));
+        var loadingList = !!(rl && /正在检索/.test(rl.textContent || ''));
+        if (!hasList && !loadingList) {
+          var cam = (typeof window.getCurrentSelectedCam === 'function' ? window.getCurrentSelectedCam() : '') || '';
+          if (cam && typeof window.loadRecords === 'function') window.loadRecords(cam);
+        }
       } catch (e) {}
     } else {
       if (btn) btn.style.display = 'none';
