@@ -144,9 +144,11 @@
 
 <style id="camkeep-viewer-embed-css">
 #recordPanel.ck-viewer-on { padding: 0 !important; }
+#recordPanel.ck-viewer-on > :not(iframe[data-ck-viewer-iframe]) { display: none !important; }
 #recordPanel iframe[data-ck-viewer-iframe] { width: 100%; border: 0; display: block; border-radius: 10px; background: #000; }
 iframe[data-ck-viewer-iframe].ck-fs { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100dvh !important; max-width: none !important; z-index: 2147483000 !important; border-radius: 0 !important; background: #000; }
 body.ck-viewer-fs { overflow: hidden !important; }
+#ck-back-to-viewer { position: fixed; right: 16px; bottom: 20px; z-index: 2147483000; display: none; padding: 9px 14px; border-radius: 999px; background: #0f172a; color: #f1f5f9; border: 1px solid #3b82f6; font-size: 13px; font-weight: 700; box-shadow: 0 6px 20px rgba(0,0,0,.35); cursor: pointer; }
 </style>
 <script id="camkeep-viewer-embed-js">
 (function () {
@@ -169,8 +171,6 @@ body.ck-viewer-fs { overflow: hidden !important; }
     var panel = document.getElementById('recordPanel');
     if (!panel) return;
     if (panel.dataset.ckViewer === '1') return;
-    var kids = panel.children;
-    for (var i = 0; i < kids.length; i++) kids[i].style.display = 'none';
     panel.classList.add('ck-viewer-on');
     iframe = document.createElement('iframe');
     iframe.setAttribute('data-ck-viewer-iframe', '1');
@@ -181,9 +181,40 @@ body.ck-viewer-fs { overflow: hidden !important; }
     sizeFrame();
   }
 
+  function showOriginalPanel(show) {
+    var panel = document.getElementById('recordPanel');
+    if (!panel) return;
+    var fr = panel.querySelector('iframe[data-ck-viewer-iframe]');
+    var btn = document.getElementById('ck-back-to-viewer');
+    if (show) {
+      panel.classList.remove('ck-viewer-on');
+      if (fr) fr.style.display = 'none';
+      if (!btn) {
+        btn = document.createElement('button');
+        btn.id = 'ck-back-to-viewer';
+        btn.type = 'button';
+        btn.textContent = '← 时间轴';
+        btn.onclick = function () { showOriginalPanel(false); };
+        document.body.appendChild(btn);
+      }
+      btn.style.display = 'block';
+      try {
+        var cam = (typeof window.getCurrentSelectedCam === 'function' ? window.getCurrentSelectedCam() : '') || '';
+        if (typeof window.loadRecords === 'function') window.loadRecords(cam || undefined);
+      } catch (e) {}
+    } else {
+      if (btn) btn.style.display = 'none';
+      if (fr) fr.style.display = '';
+      panel.classList.add('ck-viewer-on');
+      sizeFrame();
+    }
+  }
+
   window.addEventListener('message', function (ev) {
     var d = ev.data;
-    if (!d || d.ck !== 'viewer-fs') return;
+    if (!d || !d.ck) return;
+    if (d.ck === 'viewer-list') { showOriginalPanel(true); return; }
+    if (d.ck !== 'viewer-fs') return;
     var fr = document.querySelector('iframe[data-ck-viewer-iframe]');
     if (!fr) return;
     document.body.classList.toggle('ck-viewer-fs', !!d.on);
