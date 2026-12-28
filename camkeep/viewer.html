@@ -19,31 +19,55 @@
   .dot.on { background: #22c55e; }
   .spacer { flex: 1; }
   .ghost { background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.15); color: #e2e8f0; border-radius: 8px; width: 32px; height: 28px; line-height: 1; font-size: 16px; cursor: pointer; }
+  .ghost.wide { width: auto; padding: 0 9px; font-size: 12px; font-weight: 700; }
   .badge { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: rgba(0,0,0,.5); color: #f87171; letter-spacing: .5px; }
   .badge.hidden { display: none; }
   .hint { position: absolute; left: 10px; right: 10px; bottom: 8px; font-size: 12px; color: #cbd5e1; text-shadow: 0 1px 2px #000; z-index: 4; pointer-events: none; }
   .bubble { position: absolute; top: 40px; left: 50%; transform: translateX(-50%); z-index: 20; background: rgba(0,0,0,.78); border: 1px solid rgba(255,255,255,.18); border-radius: 999px; padding: 4px 12px; font-size: 13px; font-variant-numeric: tabular-nums; display: none; white-space: nowrap; }
 
-  .dock { flex: 0 0 auto; background: #0b1220; border: 1px solid #1e293b; border-radius: 12px; margin: 0 8px max(22px, env(safe-area-inset-bottom, 22px)); padding: 6px 10px 8px; }
+  .dock { position: relative; flex: 0 0 auto; background: #0b1220; border: 1px solid #1e293b; border-radius: 12px; margin: 0 8px max(22px, env(safe-area-inset-bottom, 22px)); padding: 6px 10px 8px; }
+  .daybar { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+  .daybar .daynav { width: 30px; height: 28px; border-radius: 8px; background: #1e293b; border: 1px solid #334155; color: #e2e8f0; font-size: 18px; line-height: 1; cursor: pointer; padding: 0; }
+  .daybar .daynav:disabled { opacity: .3; }
+  .daybar .daypickbtn { height: 28px; padding: 0 10px; border-radius: 8px; background: #1e293b; border: 1px solid #334155; color: #f1f5f9; font-size: 13px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 4px; }
+  .daybar .caret { font-size: 10px; color: #94a3b8; }
+  .daymeta { flex: 1; text-align: right; font-size: 11px; color: #94a3b8; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
   .tl { position: relative; height: 56px; border-radius: 10px; background: #111827; overflow: hidden; touch-action: none; cursor: pointer; user-select: none; }
   .tl .segs { position: absolute; inset: 0; }
-  .tl .seg { position: absolute; top: 10px; bottom: 10px; background: #3b82f6; border-radius: 4px; min-width: 3px; opacity: .92; }
-  .tl .seg.active { background: #f59e0b; opacity: 1; }
+  .tl .seg { position: absolute; height: 16px; background: #3b82f6; border-radius: 3px; min-width: 2px; opacity: .92; }
+  .tl .seg.r0 { top: 8px; }
+  .tl .seg.r1 { top: 30px; }
+  .tl .seg.active { background: #f59e0b; opacity: 1; z-index: 2; }
   .tl .cursor { position: absolute; top: 0; bottom: 0; width: 2px; background: #f8fafc; left: 100%; transform: translateX(-1px); pointer-events: none; }
   .tl .cursor.live { background: #ef4444; width: 3px; }
   .tl .cursor::after { content: ''; position: absolute; top: -1px; left: -3px; width: 8px; height: 8px; border-radius: 50%; background: inherit; }
   .ticks { display: flex; justify-content: space-between; font-size: 11px; color: #64748b; padding: 3px 2px 0; font-variant-numeric: tabular-nums; }
   .bar { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
-  .bar.main button { flex: 1 1 0; height: 52px; border-radius: 12px; background: #1e293b; border: 1px solid #334155; color: #e2e8f0; font-size: 24px; line-height: 1; cursor: pointer; padding: 0; }
+  .bar.main button { flex: 1 1 0; height: 50px; border-radius: 12px; background: #1e293b; border: 1px solid #334155; color: #e2e8f0; font-size: 22px; line-height: 1; cursor: pointer; padding: 0; }
   .bar.main button:active { transform: scale(.97); }
   .bar.main button:disabled { opacity: .35; }
   .bar.main button.primary { background: #2563eb; border-color: #3b82f6; color: #fff; }
-  .bar.main button.live { flex: 0 0 auto; padding: 0 14px; font-size: 14px; font-weight: 800; color: #f87171; }
+  .bar.main button.dl { flex: 0 0 auto; padding: 0 10px; font-size: 12px; font-weight: 800; white-space: nowrap; }
+  .bar.main button.live { flex: 0 0 auto; padding: 0 10px; font-size: 12px; font-weight: 800; color: #f87171; }
   .bar.main button.live.on { background: #7f1d1d; border-color: #ef4444; color: #fff; }
   .bar.sub { margin-top: 6px; }
   .bar.sub button { flex: 0 0 auto; width: 44px; height: 40px; border-radius: 10px; background: #1e293b; border: 1px solid #334155; color: #e2e8f0; font-size: 20px; cursor: pointer; padding: 0; }
   .bar.sub select { flex: 0 0 auto; height: 40px; border-radius: 10px; background: #1e293b; border: 1px solid #334155; color: #e2e8f0; font-size: 14px; padding: 0 6px; }
-  .clock { flex: 1 1 auto; text-align: center; font-size: 15px; font-weight: 600; color: #e2e8f0; font-variant-numeric: tabular-nums; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .clock { flex: 1 1 auto; text-align: center; font-size: 14px; font-weight: 600; color: #e2e8f0; font-variant-numeric: tabular-nums; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+  .daypick { position: absolute; left: 0; right: 0; bottom: 100%; margin-bottom: 8px; background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 8px; box-shadow: 0 10px 40px rgba(0,0,0,.6); z-index: 60; }
+  .daypick.hidden { display: none; }
+  .dp-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .dp-head strong { font-size: 13px; flex: 1; }
+  .dp-head input[type="date"] { height: 30px; background: #1e293b; border: 1px solid #334155; color: #e2e8f0; border-radius: 6px; padding: 0 6px; font-size: 12px; }
+  .dp-head button { width: 28px; height: 28px; border-radius: 6px; background: #1e293b; border: 1px solid #334155; color: #cbd5e1; cursor: pointer; }
+  .dp-list { max-height: 44vh; overflow: auto; display: flex; flex-direction: column; gap: 4px; }
+  .dp-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; padding: 8px 10px; background: #111c2e; border: 1px solid transparent; border-radius: 8px; color: #e2e8f0; font-size: 13px; cursor: pointer; }
+  .dp-item.on { border-color: #3b82f6; background: #1e3a8a55; }
+  .dp-item.empty { color: #64748b; }
+  .dp-item .dp-meta { font-size: 11px; color: #94a3b8; }
+  .dp-empty { padding: 14px; text-align: center; font-size: 12px; color: #94a3b8; }
 
   .menu { position: absolute; top: 40px; right: 8px; z-index: 30; background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 4px; display: flex; flex-direction: column; min-width: 150px; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
   .menu.hidden { display: none; }
@@ -56,10 +80,14 @@
   body.fs .stage { position: fixed; inset: 0; z-index: 40; }
   body.fs .topbar { z-index: 45; }
   body.fs .dock { position: fixed; left: 8px; right: 8px; bottom: max(18px, env(safe-area-inset-bottom, 18px)); z-index: 50; background: rgba(2,6,23,.78); backdrop-filter: blur(6px); margin: 0; padding: 4px 8px 6px; }
+  body.fs .daybar { display: none; }
   body.fs .tl { height: 28px; background: rgba(17,24,39,.55); }
-  body.fs .tl .seg { top: 6px; bottom: 6px; }
+  body.fs .tl .seg { height: 8px; }
+  body.fs .tl .seg.r0 { top: 4px; }
+  body.fs .tl .seg.r1 { top: 15px; }
   body.fs .bar.main { margin-top: 4px; }
   body.fs .bar.main button { height: 40px; font-size: 18px; background: rgba(30,41,59,.72); }
+  body.fs .bar.main button.dl, body.fs .bar.main button.live { font-size: 11px; }
   body.fs .bar.sub { display: none; }
   body.fs .ticks { display: none; }
   body.fs .dock { padding: 4px 8px; background: rgba(2,6,23,.42); }
@@ -81,6 +109,7 @@
       <span id="camName">…</span>
       <span class="badge hidden" id="modeBadge">回放</span>
       <span class="spacer"></span>
+      <button class="ghost wide" id="listBtn" title="打开录像列表与总存储占用">☰ 列表</button>
       <button class="ghost" id="menuBtn" title="更多">⋯</button>
     </div>
     <div class="hint" id="hint"></div>
@@ -88,6 +117,12 @@
   </div>
 
   <div class="dock" id="dock">
+    <div class="daybar">
+      <button id="prevDay" class="daynav" title="前一天">‹</button>
+      <button id="dayBtn" class="daypickbtn" title="选择日期"><span id="dayText">今天</span><span class="caret">▾</span></button>
+      <button id="nextDay" class="daynav" title="后一天">›</button>
+      <span class="daymeta" id="dayMeta"></span>
+    </div>
     <div class="tl" id="tl">
       <div class="segs" id="segs"></div>
       <div class="cursor" id="cursor"></div>
@@ -97,6 +132,7 @@
       <button id="prevEv" title="上一个事件">⏮</button>
       <button id="playBtn" class="primary" title="播放/暂停">▶</button>
       <button id="nextEv" title="下一个事件">⏭</button>
+      <button id="dlBtn" class="dl" title="下载当前正在播放的这段录像" disabled>⬇ 下载本段</button>
       <button id="liveBtn" class="live" title="回到直播">● LIVE</button>
       <button id="fsBtn" title="全屏">⛶</button>
     </div>
@@ -112,11 +148,19 @@
         <option value="0.5">0.5x</option>
       </select>
     </div>
+
+    <div class="daypick hidden" id="daypick">
+      <div class="dp-head">
+        <strong>选择日期</strong>
+        <input type="date" id="dayPickInput" aria-label="选择日期">
+        <button type="button" id="dayPickClose" title="关闭">✕</button>
+      </div>
+      <div class="dp-list" id="dayPickList"></div>
+    </div>
   </div>
 
   <div class="menu hidden" id="menu">
     <button id="mDelete">删除当前录像</button>
-    <button id="mDown">下载当前录像</button>
     <button id="mGoLive">回到直播</button>
     <a id="mSettings" href="#" target="_top">设置（原界面）</a>
   </div>
@@ -132,20 +176,39 @@
 
   var state = {
     camId: '',
-    items: [],          // {name,path,url,size,s0,e0}  秒级 epoch
-    spans: [3600, 3 * 3600, 6 * 3600, 12 * 3600, 24 * 3600, 72 * 3600],
-    span: 12 * 3600,
+    items: [],          // 已加载的录像 {name,path,url,size,s0,e0}，按 s0 排序，可能跨日
+    day: '',            // 当前按天查看的日期 YYYY-MM-DD
+    span: 24 * 3600,
     w0: 0, w1: 0,       // 当前时间窗口（秒级 epoch）
-    mode: 'live',
+    mode: 'live',       // live | playback | browse
+    liveFull: true,
     active: null,
-    loading: false
+    playEpoch: null
   };
 
   function nowSec() { return Date.now() / 1000; }
   function fmtTime(ep) { var d = new Date(ep * 1000); return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); }
   function fmtDate(ep) { var d = new Date(ep * 1000); return (d.getMonth() + 1) + '-' + pad(d.getDate()); }
-  function dayStart(ep) { var d = new Date(ep * 1000); d.setHours(0, 0, 0, 0); return d.getTime() / 1000; }
-  function dateKey(ep) { var d = new Date(ep * 1000); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function dayKeyOf(ep) { var d = new Date(ep * 1000); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function todayKey() { return dayKeyOf(nowSec()); }
+  function dayStartSec(key) { return new Date(key + 'T00:00:00').getTime() / 1000; }
+
+  function sizeBytes(v) {
+    if (typeof v === 'number') return v;
+    var m = String(v || '').match(/([\d.]+)\s*(B|KB|MB|GB|TB)?/i);
+    if (!m) return 0;
+    var u = (m[2] || 'B').toUpperCase();
+    var mul = u === 'TB' ? 1e12 : u === 'GB' ? 1e9 : u === 'MB' ? 1e6 : u === 'KB' ? 1e3 : 1;
+    return parseFloat(m[1]) * mul;
+  }
+  function fmtSize(b) {
+    b = Number(b) || 0;
+    if (b >= 1e12) return (b / 1e12).toFixed(1) + ' TB';
+    if (b >= 1e9) return (b / 1e9).toFixed(1) + ' GB';
+    if (b >= 1e6) return (b / 1e6).toFixed(1) + ' MB';
+    if (b >= 1e3) return Math.round(b / 1e3) + ' KB';
+    return Math.round(b) + ' B';
+  }
 
   // ---------- name parsing ----------
   function parseItem(f) {
@@ -163,99 +226,141 @@
     return { name: f.name, path: f.path, url: f.url, size: f.size, s0: s0, e0: e0 };
   }
 
-  var loadedDates = {};
-  function ensureRecordsForWindow() {
-    var d0 = dateKey(state.w0 - 86400), d1 = dateKey(state.w1 + 3600);
-    var dates = [];
+  // ---------- loading (per-day cache) ----------
+  var dayDone = {};
+  var dayPromises = {};
+
+  function loadDay(k, force) {
+    if (!force && dayDone[k]) return Promise.resolve();
+    if (dayPromises[k]) return dayPromises[k];
+    var p = fetch(api('/api/records/' + encodeURIComponent(state.camId) + '?start=' + k + '&end=' + k), { headers: { 'Accept': 'application/json' } })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (arr) {
+        (Array.isArray(arr) ? arr : []).forEach(function (f) {
+          var it = parseItem(f);
+          if (it && !state.items.some(function (x) { return x.path === it.path; })) state.items.push(it);
+        });
+        state.items.sort(function (a, b) { return a.s0 - b.s0; });
+        dayDone[k] = true;
+      })
+      .catch(function () { dayDone[k] = true; })
+      .then(function () { delete dayPromises[k]; });
+    dayPromises[k] = p;
+    return p;
+  }
+
+  function ensureRecordsForWindow(forceDayKey) {
+    var d0 = dayKeyOf(state.w0 + 1);
+    var d1 = dayKeyOf(Math.max(state.w0 + 2, state.w1 - 1));
+    var keys = [];
     var cur = new Date(d0 + 'T00:00:00');
     var end = new Date(d1 + 'T00:00:00');
     while (cur <= end) {
       var k = cur.getFullYear() + '-' + pad(cur.getMonth() + 1) + '-' + pad(cur.getDate());
-      if (!loadedDates[k]) dates.push(k);
+      if (k === forceDayKey) keys.push(k);
+      else if (!dayDone[k] && !dayPromises[k]) keys.push(k);
       cur.setDate(cur.getDate() + 1);
     }
-    if (!dates.length) return Promise.resolve();
-    dates.forEach(function (k) { loadedDates[k] = 'loading'; });
     var chain = Promise.resolve();
-    dates.forEach(function (k) {
-      chain = chain.then(function () {
-        return fetch(api('/api/records/' + encodeURIComponent(state.camId) + '?start=' + k + '&end=' + k), { headers: { 'Accept': 'application/json' } })
-          .then(function (r) { return r.ok ? r.json() : []; })
-          .then(function (arr) {
-            (Array.isArray(arr) ? arr : []).forEach(function (f) {
-              var it = parseItem(f);
-              if (it && !state.items.some(function (x) { return x.path === it.path; })) state.items.push(it);
-            });
-            state.items.sort(function (a, b) { return a.s0 - b.s0; });
-            loadedDates[k] = 'done';
-          })
-          .catch(function () { loadedDates[k] = 'done'; });
-      });
+    keys.forEach(function (k) {
+      chain = chain.then(function () { return loadDay(k, k === forceDayKey); });
     });
-    return chain.then(function () { drawTimeline(); updateCursor(); updateButtons(); });
+    return chain.then(function () { drawTimeline(); updateCursor(); updateButtons(); updateDayUI(); });
+  }
+
+  function dayItems(key) {
+    return state.items.filter(function (it) { return dayKeyOf(it.s0) === key; });
   }
 
   // ---------- window / timeline ----------
-  function setWindow(anchor) {
-    if (state.mode === 'live') {
-      state.w1 = nowSec();
-      state.w0 = state.w1 - state.span;
-    } else {
-      var a = anchor || state.playEpoch || nowSec();
-      state.w0 = a - state.span / 2;
-      state.w1 = state.w0 + state.span;
-    }
-    state.w1 = Math.max(state.w1, nowSec() - state.span + 1);
-    return ensureRecordsForWindow();
-  }
   function xOf(ep) { return (ep - state.w0) / (state.w1 - state.w0) * 100; }
   function epOfRatio(r) { return state.w0 + r * (state.w1 - state.w0); }
-
   function segItemsInWindow() {
     return state.items.filter(function (it) { return it.e0 >= state.w0 && it.s0 <= state.w1; });
   }
 
+  function setDayBounds(key) {
+    var today = todayKey();
+    state.day = key;
+    state.w0 = dayStartSec(key);
+    if (key === today) {
+      state.w1 = Math.max(nowSec(), state.w0 + 900);
+      state.span = state.w1 - state.w0;
+      state.liveFull = true;
+    } else {
+      state.w1 = state.w0 + 86400;
+      state.span = 86400;
+      state.liveFull = false;
+    }
+  }
+
+  function tickLabel(ep, i) {
+    var span = state.w1 - state.w0;
+    var d = new Date(ep * 1000);
+    if (i === 4 && span <= 26 * 3600 && d.getHours() === 0 && d.getMinutes() === 0) return '24:00';
+    if (span > 30 * 3600) return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad(d.getHours()) + ':00';
+    return pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+
   function drawTimeline() {
-    var box = $('segs');
+    var box = $('segs'), tl = $('tl');
     box.innerHTML = '';
-    segItemsInWindow().forEach(function (it) {
-      var left = Math.max(0, xOf(it.s0));
-      var right = Math.min(100, xOf(it.e0));
+    var W = tl.clientWidth || 320;
+    var items = segItemsInWindow();
+    // 两行错开排布 + 最小间距，避免一天的录像色块糊成一团
+    var GAP = 4, MINW = 3;
+    var rows = [-1e9, -1e9];
+    items.forEach(function (it) {
+      var s = Math.max(it.s0, state.w0), e = Math.min(it.e0, state.w1);
+      var x = (s - state.w0) / (state.w1 - state.w0) * W;
+      var w = Math.max(MINW, (e - s) / (state.w1 - state.w0) * W);
+      var r = -1;
+      for (var k = 0; k < 2; k++) {
+        if (x >= rows[k] + GAP) { r = k; break; }
+      }
+      if (r < 0) {
+        r = rows[0] <= rows[1] ? 0 : 1;
+        x = rows[r] + GAP;
+      }
+      if (x > W - MINW) x = Math.max(0, W - MINW);
+      if (x + w > W) w = Math.max(2, W - x);
+      rows[r] = x + w;
       var el = document.createElement('div');
-      el.className = 'seg' + (state.active && it.path === state.active.path ? ' active' : '');
-      el.style.left = left + '%';
-      el.style.width = Math.max(right - left, 0.4) + '%';
+      el.className = 'seg r' + r + (state.active && it.path === state.active.path ? ' active' : '');
+      el.style.left = x + 'px';
+      el.style.width = w + 'px';
       el.title = fmtDate(it.s0) + ' ' + fmtTime(it.s0);
       box.appendChild(el);
     });
-    // ticks 5 labels
     for (var i = 0; i < 5; i++) {
-      var t = epOfRatio(i / 4);
-      var d = new Date(t * 1000);
-      var label = (i === 0 || i === 4 || d.getHours() === 0) ? fmtDate(t) + ' ' + pad(d.getHours()) + ':00' : pad(d.getHours()) + ':00';
-      $('t' + i).textContent = label;
+      $('t' + i).textContent = tickLabel(epOfRatio(i / 4), i);
     }
   }
 
   function updateCursor() {
     var c = $('cursor');
+    if (state.mode === 'browse') {
+      c.style.display = 'none';
+      $('clock').textContent = (state.day || '') + ' 没有在播放';
+      return;
+    }
+    c.style.display = '';
     if (state.mode === 'live') {
       c.classList.add('live');
-      c.style.left = '100%';
+      c.style.left = Math.max(0, Math.min(100, xOf(nowSec()))) + '%';
       $('clock').textContent = fmtDate(nowSec()) + ' ' + fmtTime(nowSec()) + ' 直播';
       return;
     }
     c.classList.remove('live');
     var t = state.playEpoch || nowSec();
-    var x = Math.max(0, Math.min(100, xOf(t)));
-    c.style.left = x + '%';
+    c.style.left = Math.max(0, Math.min(100, xOf(t))) + '%';
     $('clock').textContent = fmtDate(t) + ' ' + fmtTime(t) + (state.active && state.active.e0 > state.active.s0 ? ' / ' + Math.round(state.active.e0 - state.active.s0) + 's' : '');
   }
 
   function navBase() {
     if (state.mode === 'live') return nowSec();
     if (state.active) return state.active.s0 + 0.5;
-    return state.playEpoch || nowSec();
+    return state.playEpoch || state.w0;
   }
   function updateButtons() {
     var t = navBase();
@@ -265,50 +370,138 @@
     $('nextEv').disabled = !hasNext;
     $('liveBtn').classList.toggle('on', state.mode === 'live');
     $('playBtn').textContent = (state.mode === 'playback' && !$('video').paused) ? '⏸' : '▶';
+    var canDl = state.mode === 'playback' && !!state.active;
+    $('dlBtn').disabled = !canDl;
+    $('dlBtn').title = canDl ? ('下载当前这一段：' + state.active.name) : '播放一段录像后才能下载';
+  }
+
+  function updateDayUI() {
+    var key = state.day || todayKey();
+    var today = todayKey();
+    var yest = dayKeyOf(nowSec() - 86400);
+    var d = new Date(key + 'T00:00:00');
+    var wd = ['日', '一', '二', '三', '四', '五', '六'][d.getDay()];
+    $('dayText').textContent = key === today ? '今天' : (key === yest ? '昨天' : (d.getMonth() + 1) + '月' + d.getDate() + '日 周' + wd);
+    $('nextDay').disabled = key >= today;
+    var list = dayItems(key);
+    var bytes = list.reduce(function (a, it) { return a + sizeBytes(it.size); }, 0);
+    $('dayMeta').textContent = list.length ? (list.length + ' 段 · ' + fmtSize(bytes)) : '该日无录像';
   }
 
   // ---------- modes ----------
-  function setLive() {
-    state.mode = 'live';
-    state.active = null;
-    state.playEpoch = null;
+  function hideStage() {
     var v = $('video');
     try { v.pause(); } catch (e) {}
     delete v.dataset.path;
     v.removeAttribute('src');
-    v.load && v.load();
+    if (v.load) v.load();
+    v.style.display = 'none';
+    $('live').style.display = 'none';
+  }
+
+  function enterLive() {
+    var today = todayKey();
+    state.mode = 'live';
+    state.active = null;
+    state.playEpoch = null;
+    setDayBounds(today);
+    var v = $('video');
+    try { v.pause(); } catch (e) {}
+    delete v.dataset.path;
+    v.removeAttribute('src');
+    if (v.load) v.load();
     v.style.display = 'none';
     $('live').style.display = 'block';
-    state.w1 = nowSec(); state.w0 = state.w1 - state.span;
-    ensureRecordsForWindow();
-    drawTimeline(); updateCursor(); updateButtons();
-    $('modeBadge').classList.add('hidden');
     if (state.camId) $('live').src = api('/stream.html?src=' + encodeURIComponent(state.camId));
+    $('modeBadge').classList.add('hidden');
+    $('hint').textContent = '';
+    ensureRecordsForWindow();
+    drawTimeline(); updateCursor(); updateButtons(); updateDayUI();
+  }
+
+  function gotoDay(key) {
+    if (!key) return;
+    var today = todayKey();
+    if (key > today) return;
+    state.active = null;
+    state.playEpoch = null;
+    delete dayDone[key];
+    if (key === today) { enterLive(); return; }
+    setDayBounds(key);
+    hideStage();
+    state.mode = 'browse';
+    $('modeBadge').classList.remove('hidden');
+    $('modeBadge').textContent = key;
+    $('hint').textContent = '';
+    drawTimeline(); updateCursor(); updateButtons(); updateDayUI();
+    ensureRecordsForWindow().then(function () {
+      if (state.day !== key || state.mode === 'live' || state.active) return;
+      var list = dayItems(key);
+      if (list.length) {
+        playItem(list[0], 0);
+      } else {
+        $('hint').textContent = key + ' 没有录像';
+        updateDayUI();
+      }
+    });
+  }
+
+  function stepDay(dir) {
+    var d = new Date((state.day || todayKey()) + 'T00:00:00');
+    d.setDate(d.getDate() + dir);
+    var k = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    if (k > todayKey()) return;
+    gotoDay(k);
   }
 
   function jumpTo(ep) {
     var now = nowSec();
-    if (ep >= now - 1.5) { setLive(); return; }
-    var items = state.items;
-    if (!items.length) { $('hint').textContent = '这段时间没有录像'; return; }
-    // 1. containing
-    var hit = items.filter(function (it) { return ep >= it.s0 && ep <= it.e0; });
+    if (state.mode === 'live' && ep >= now - 1.5) { enterLive(); return; }
+    if (ep >= now - 1.5) { enterLive(); return; }
+    var k = dayKeyOf(ep);
+    var pool = dayItems(k);
+    if (!pool.length) {
+      pool = state.items;
+      k = state.day || todayKey();
+    }
+    if (!pool.length) { $('hint').textContent = '这段时间没有录像'; return; }
+    var hit = pool.filter(function (it) { return ep >= it.s0 && ep <= it.e0; });
     var target = null, off = 0;
     if (hit.length) { target = hit[0]; off = ep - target.s0; }
     else {
       var best = null, bd = Infinity;
-      items.forEach(function (it) {
+      pool.forEach(function (it) {
         var d = ep < it.s0 ? it.s0 - ep : ep - it.e0;
         if (d < bd) { bd = d; best = it; }
       });
       target = best;
-      off = ep < target.s0 ? 0 : (target.e0 - target.s0);
+      off = (best && ep >= best.s0) ? Math.min(ep - best.s0, Math.max(0, best.e0 - best.s0 - 0.2)) : 0;
     }
     playItem(target, off);
   }
 
   function playItem(it, off) {
     if (!it) return;
+    var k = dayKeyOf(it.s0);
+    if (k !== state.day) {
+      // 跨天：把窗口切换到这段所在日期
+      state.day = k;
+      state.w0 = dayStartSec(k);
+      state.w1 = state.w0 + 86400;
+      state.span = 86400;
+      state.liveFull = false;
+      delete dayDone[k];
+      ensureRecordsForWindow();
+    }
+    // 如果片段不在当前窗口内（缩放后），把窗口以它为中心
+    if (it.e0 < state.w0 || it.s0 > state.w1) {
+      var span = state.span || 86400;
+      var center = it.s0 + Math.max(0.5, (it.e0 - it.s0) / 2);
+      state.w0 = center - span / 2;
+      state.w1 = center + span / 2;
+      state.liveFull = false;
+      ensureRecordsForWindow();
+    }
     state.mode = 'playback';
     state.active = it;
     state.playEpoch = it.s0 + (off || 0);
@@ -330,11 +523,7 @@
     else v.onloadedmetadata = function () { doPlay(); };
     $('modeBadge').classList.remove('hidden');
     $('modeBadge').textContent = '回放';
-    // keep window steady; only pan if the point sits near the edges
-    var edge = state.span * 0.06;
-    if (state.playEpoch < state.w0 + edge) { state.w0 = state.playEpoch - state.span * 0.12; state.w1 = state.w0 + state.span; ensureRecordsForWindow(); }
-    else if (state.playEpoch > state.w1 - edge) { state.w0 = state.playEpoch - state.span * 0.88; state.w1 = state.w0 + state.span; ensureRecordsForWindow(); }
-    drawTimeline(); updateCursor(); updateButtons();
+    drawTimeline(); updateCursor(); updateButtons(); updateDayUI();
     $('hint').textContent = '';
   }
 
@@ -344,12 +533,8 @@
     if (!items.length) return;
     var target = null;
     if (dir > 0) {
-      for (var i = 0; i < items.length; i++) { if (items[i].s0 > t + 1) { target = items[i]; break; } }
-      if (target && state.active && target.path === state.active.path) target = null;
-      if (!target) {
-        for (var j = 0; j < items.length; j++) {
-          if (items[j].s0 > t + 1 && (!state.active || items[j].path !== state.active.path)) { target = items[j]; break; }
-        }
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].s0 > t + 1 && (!state.active || items[i].path !== state.active.path)) { target = items[i]; break; }
       }
     } else {
       for (var k = items.length - 1; k >= 0; k--) {
@@ -360,10 +545,23 @@
     playItem(target, 0);
   }
 
+  function downloadActive() {
+    if (state.mode !== 'playback' || !state.active) {
+      $('hint').textContent = '先播放一段录像，再点下载本段';
+      return;
+    }
+    window.open(api('/api/record/download?path=' + encodeURIComponent(state.active.path)), '_blank');
+  }
+
   // ---------- events ----------
   function togglePlay() {
     var v = $('video');
     if (state.mode === 'live') { nextEvent(-1); return; }
+    if (state.mode === 'browse') {
+      var l = dayItems(state.day);
+      if (l.length) playItem(l[0], 0);
+      return;
+    }
     if (v.paused) v.play().catch(function () {}); else v.pause();
   }
 
@@ -392,24 +590,31 @@
       if (fsTimer) clearTimeout(fsTimer);
       try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
     }
+    setTimeout(drawTimeline, 120);
+    setTimeout(drawTimeline, 500);
   }
 
   function changeSpan(mult) {
-    var cur = state.spans.indexOf(state.span);
-    if (cur < 0) cur = 3;
-    var nx = Math.max(0, Math.min(state.spans.length - 1, cur + mult));
-    if (nx === cur) return;
-    state.span = state.spans[nx];
-    if (state.mode === 'live') { state.w1 = nowSec(); state.w0 = state.w1 - state.span; }
-    else { var c = (state.w0 + state.w1) / 2; state.w0 = c - state.span / 2; state.w1 = state.w0 + state.span; }
-    ensureRecordsForWindow();
-    drawTimeline(); updateCursor();
+    var cur = state.w1 - state.w0;
+    var ns = Math.max(15 * 60, Math.min(3 * 86400, cur * mult));
+    if (Math.abs(ns - cur) < 1) return;
+    if (state.mode === 'live') {
+      state.w1 = nowSec();
+      state.w0 = state.w1 - ns;
+      state.liveFull = false;
+    } else {
+      var c = (state.w0 + state.w1) / 2;
+      state.w0 = c - ns / 2;
+      state.w1 = c + ns / 2;
+    }
+    state.span = ns;
+    ensureRecordsForWindow(); drawTimeline(); updateCursor(); updateButtons(); updateDayUI();
   }
 
   // timeline drag: pointer events + pinch
   function bindTimeline() {
     var tl = $('tl');
-    var dragging = false, dragT = 0, moved = false;
+    var dragging = false, dragT = 0;
     var pinchStart = null;
 
     function ratioFromX(clientX) {
@@ -424,7 +629,7 @@
     }
     tl.addEventListener('pointerdown', function (ev) {
       if (ev.pointerType === 'touch' && tl.__touches === 2) return;
-      dragging = true; moved = false;
+      dragging = true;
       try { tl.setPointerCapture(ev.pointerId); } catch (e) {}
       dragT = epOfRatio(ratioFromX(ev.clientX));
       showBubble(dragT, ev.clientX);
@@ -432,7 +637,6 @@
     });
     tl.addEventListener('pointermove', function (ev) {
       if (!dragging) return;
-      moved = true;
       dragT = epOfRatio(ratioFromX(ev.clientX));
       showBubble(dragT, ev.clientX);
     });
@@ -444,12 +648,15 @@
     });
     tl.addEventListener('pointercancel', function () { dragging = false; $('bubble').style.display = 'none'; });
 
-    // pinch zoom (touch)
     var pts = {};
+    function dist2(ev) {
+      var a = ev.touches[0], b = ev.touches[1];
+      return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+    }
     tl.addEventListener('touchstart', function (ev) {
       if (ev.touches.length === 2) {
         dragging = false;
-        pinchStart = { d: dist2(ev), span: state.span };
+        pinchStart = { d: dist2(ev), span: state.w1 - state.w0 };
         ev.preventDefault();
       }
     }, { passive: false });
@@ -458,13 +665,13 @@
       var d = dist2(ev);
       if (d <= 0 || pinchStart.d <= 0) return;
       var want = pinchStart.span * (pinchStart.d / d);
-      var nearest = state.spans[0];
-      state.spans.forEach(function (s) { if (Math.abs(Math.log(s / want)) < Math.abs(Math.log(nearest / want))) nearest = s; });
-      if (nearest !== state.span) {
-        state.span = nearest;
-        if (state.mode === 'live') { state.w1 = nowSec(); state.w0 = state.w1 - state.span; }
-        else { var cc = (state.w0 + state.w1) / 2; state.w0 = cc - state.span / 2; state.w1 = state.w0 + state.span; }
-        drawTimeline(); updateCursor(); $('hint').textContent = '时间轴范围: ' + spanLabel(state.span);
+      want = Math.max(15 * 60, Math.min(3 * 86400, want));
+      var cur = state.w1 - state.w0;
+      if (Math.abs(want - cur) > cur * 0.04) {
+        if (state.mode === 'live') { state.w1 = nowSec(); state.w0 = state.w1 - want; state.liveFull = false; }
+        else { var cc = (state.w0 + state.w1) / 2; state.w0 = cc - want / 2; state.w1 = cc + want / 2; }
+        state.span = want;
+        drawTimeline(); updateCursor(); $('hint').textContent = '时间轴范围: ' + spanLabel(want);
       }
       ev.preventDefault();
     }, { passive: false });
@@ -474,14 +681,56 @@
         ensureRecordsForWindow();
       }
     });
-    function dist2(ev) {
-      var a = ev.touches[0], b = ev.touches[1];
-      return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
-    }
   }
   function spanLabel(s) {
-    if (s >= 86400) return Math.round(s / 86400) + '天';
-    return Math.round(s / 3600) + '小时';
+    if (s >= 86400) return (s / 86400).toFixed(s % 86400 === 0 ? 0 : 1) + '天';
+    if (s >= 3600) return Math.round(s / 3600) + '小时';
+    return Math.round(s / 60) + '分钟';
+  }
+
+  // ---------- day picker ----------
+  function fillDayList() {
+    var list = $('dayPickList');
+    list.innerHTML = '<div class="dp-empty">正在读取…</div>';
+    if (!state.camId) { list.innerHTML = '<div class="dp-empty">没有摄像头</div>'; return; }
+    var today = todayKey();
+    var start = dayKeyOf(nowSec() - 13 * 86400);
+    fetch(api('/api/records/' + encodeURIComponent(state.camId) + '?start=' + start + '&end=' + today), { headers: { 'Accept': 'application/json' } })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (arr) {
+        var map = {};
+        (Array.isArray(arr) ? arr : []).forEach(function (f) {
+          var it = parseItem(f);
+          if (!it) return;
+          var k = dayKeyOf(it.s0);
+          if (!map[k]) map[k] = { n: 0, bytes: 0 };
+          map[k].n++;
+          map[k].bytes += sizeBytes(f.size);
+        });
+        var html = '';
+        for (var i = 0; i < 14; i++) {
+          var d = new Date();
+          d.setHours(12, 0, 0, 0);
+          d.setDate(d.getDate() - i);
+          var k = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+          var wd = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][d.getDay()];
+          var m = map[k] || { n: 0, bytes: 0 };
+          var lbl = i === 0 ? '今天' : (i === 1 ? '昨天' : (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + wd);
+          html += '<button type="button" class="dp-item' + (k === state.day ? ' on' : '') + (m.n ? '' : ' empty') + '" data-day="' + k + '">' +
+            '<span class="dp-date">' + lbl + '</span>' +
+            '<span class="dp-meta">' + (m.n ? (m.n + ' 段 · ' + fmtSize(m.bytes)) : '无录像') + '</span></button>';
+        }
+        list.innerHTML = html;
+      })
+      .catch(function () { list.innerHTML = '<div class="dp-empty">读取失败</div>'; });
+  }
+
+  function openDayPicker() {
+    var dp = $('daypick');
+    if (!dp.classList.contains('hidden')) { dp.classList.add('hidden'); return; }
+    dp.classList.remove('hidden');
+    $('dayPickInput').value = state.day || todayKey();
+    fillDayList();
   }
 
   function bindUI() {
@@ -489,21 +738,45 @@
     $('nextEv').onclick = function () { nextEvent(1); };
     $('playBtn').onclick = togglePlay;
     $('fsBtn').onclick = toggleFs;
-    $('liveBtn').onclick = function () { setWindowLiveAndRefresh(); setLive(); };
-    $('zoomIn').onclick = function () { changeSpan(-1); };
-    $('zoomOut').onclick = function () { changeSpan(1); };
+    $('liveBtn').onclick = enterLive;
+    $('dlBtn').onclick = downloadActive;
+    $('zoomIn').onclick = function () { changeSpan(0.5); };
+    $('zoomOut').onclick = function () { changeSpan(2); };
     $('speed').onchange = function () { $('video').playbackRate = parseFloat(this.value) || 1; };
 
-    $('menuBtn').onclick = function (ev) { ev.stopPropagation(); $('menu').classList.toggle('hidden'); };
-    document.addEventListener('click', function () { $('menu').classList.add('hidden'); });
-    $('menu').onclick = function (ev) { ev.stopPropagation(); };
-    $('mGoLive').onclick = function () { $('menu').classList.add('hidden'); setWindowLiveAndRefresh(); setLive(); };
-    $('mSettings').onclick = function () { $('menu').classList.add('hidden'); };
-    $('mDown').onclick = function () {
-      if (!state.active) return;
-      window.open(api('/api/record/download?path=' + encodeURIComponent(state.active.path)), '_blank');
-      $('menu').classList.add('hidden');
+    $('prevDay').onclick = function () { stepDay(-1); };
+    $('nextDay').onclick = function () { stepDay(1); };
+    $('dayBtn').onclick = function (ev) { ev.stopPropagation(); openDayPicker(); };
+    $('dayPickClose').onclick = function () { $('daypick').classList.add('hidden'); };
+    $('dayPickInput').onchange = function () {
+      var v = this.value;
+      if (!v) return;
+      $('daypick').classList.add('hidden');
+      gotoDay(v);
     };
+    $('dayPickList').onclick = function (ev) {
+      var b = ev.target.closest ? ev.target.closest('.dp-item') : null;
+      if (!b) return;
+      var k = b.getAttribute('data-day');
+      $('daypick').classList.add('hidden');
+      gotoDay(k);
+    };
+
+    $('listBtn').onclick = function () {
+      if (window.parent && window.parent !== window) {
+        try { window.parent.postMessage({ ck: 'viewer-list', on: true }, '*'); return; } catch (e) {}
+      }
+      location.href = P + '/';
+    };
+
+    $('menuBtn').onclick = function (ev) { ev.stopPropagation(); $('menu').classList.toggle('hidden'); };
+    document.addEventListener('click', function (ev) {
+      $('menu').classList.add('hidden');
+      if (!ev.target.closest || !ev.target.closest('#daypick')) $('daypick').classList.add('hidden');
+    });
+    $('menu').onclick = function (ev) { ev.stopPropagation(); };
+    $('mGoLive').onclick = function () { $('menu').classList.add('hidden'); enterLive(); };
+    $('mSettings').onclick = function () { $('menu').classList.add('hidden'); };
     $('mDelete').onclick = function () {
       if (!state.active) return;
       if (!confirm('删除 ' + state.active.name + ' ?')) return;
@@ -512,14 +785,13 @@
         if (!r.ok) throw new Error('HTTP ' + r.status);
         state.items = state.items.filter(function (x) { return x.path !== p; });
         state.active = null;
-        delete loadedDates[dateKey(state.playEpoch || nowSec())];
-        ensureRecordsForWindow(); drawTimeline(); updateCursor(); updateButtons();
+        state.mode = 'browse';
+        hideStage();
+        ensureRecordsForWindow(); drawTimeline(); updateCursor(); updateButtons(); updateDayUI();
       }).catch(function (e) { alert('删除失败: ' + e.message); });
       $('menu').classList.add('hidden');
     };
 
-    // tap stage to hide/show UI (only short taps on video area)
-    var tapT = 0;
     $('stage').addEventListener('click', function (ev) {
       if (ev.target.closest && ev.target.closest('.topbar')) return;
       document.body.classList.toggle('ui-hidden');
@@ -531,13 +803,20 @@
     v.addEventListener('timeupdate', function () {
       if (!state.active) return;
       state.playEpoch = state.active.s0 + (v.currentTime || 0);
-      // pan only when cursor reaches the edges
-      var pad = state.span * 0.03;
-      if (state.playEpoch < state.w0 + pad) {
-        state.w0 = state.playEpoch - state.span * 0.1; state.w1 = state.w0 + state.span;
+      // 播放中指针接近窗口边缘时平移窗口（缩放后看细节时用）
+      var w = state.w1 - state.w0;
+      var pad = w * 0.02;
+      if (state.playEpoch > state.w1 - pad) {
+        state.w0 = state.playEpoch - w * 0.9;
+        state.w1 = state.w0 + w;
+        state.span = w;
+        state.liveFull = false;
         ensureRecordsForWindow(); drawTimeline();
-      } else if (state.playEpoch > state.w1 - pad) {
-        state.w0 = state.playEpoch - state.span * 0.9; state.w1 = state.w0 + state.span;
+      } else if (state.playEpoch < state.w0 + pad) {
+        state.w0 = state.playEpoch - w * 0.1;
+        state.w1 = state.w0 + w;
+        state.span = w;
+        state.liveFull = false;
         ensureRecordsForWindow(); drawTimeline();
       }
       updateCursor();
@@ -560,9 +839,8 @@
       else if (ev.key === ' ') { ev.preventDefault(); togglePlay(); }
       else if (ev.key === 'Escape' && document.body.classList.contains('fs')) toggleFs();
     });
-  }
-  function setWindowLiveAndRefresh() {
-    state.span = state.span || 12 * 3600;
+
+    window.addEventListener('resize', function () { drawTimeline(); });
   }
 
   function loadStatus() {
@@ -586,17 +864,23 @@
     bindUI();
     loadStatus().then(function () {
       if (!state.camId) return;
-      state.w1 = nowSec(); state.w0 = state.w1 - state.span;
-      $('live').src = api('/stream.html?src=' + encodeURIComponent(state.camId));
-      state.mode = 'live';
-      ensureRecordsForWindow();
-      drawTimeline(); updateCursor(); updateButtons();
+      enterLive();
     });
     setInterval(function () {
       loadStatus();
       if (state.mode === 'live') {
-        state.w1 = nowSec(); state.w0 = state.w1 - state.span;
-        drawTimeline(); updateCursor();
+        var now = nowSec();
+        var tk = todayKey();
+        if (state.liveFull) {
+          state.w0 = dayStartSec(tk);
+          state.w1 = Math.max(now, state.w0 + 900);
+          state.span = state.w1 - state.w0;
+        } else {
+          state.w1 = now;
+          state.w0 = now - state.span;
+        }
+        ensureRecordsForWindow(tk);
+        drawTimeline(); updateCursor(); updateDayUI();
       }
     }, 15000);
   }
