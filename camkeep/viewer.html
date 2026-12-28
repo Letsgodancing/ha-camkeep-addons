@@ -217,7 +217,10 @@
     if (m[3]) {
       var e = m[3];
       e0 = new Date(y, mo - 1, d, +e.substr(0, 2), +e.substr(2, 2), +e.substr(4, 2)).getTime() / 1000;
-      if (e0 <= s0) e0 = s0 + 1;
+      if (e0 <= s0) {
+        if (s0 - e0 > 43200) e0 += 86400;
+        else e0 = s0 + 1;
+      }
     }
     return { name: f.name, path: f.path, url: f.url, size: f.size, s0: s0, e0: e0 };
   }
@@ -304,43 +307,20 @@
     var W = tl.clientWidth || 320;
     var items = segItemsInWindow();
     var span = Math.max(1, state.w1 - state.w0);
-    var MINW = 2;
-    if (items.length) {
-      // 单行；空间足够时给每段之间留一点间距，挤不下就直接用真实时间位置
-      var chosen = null;
-      var gaps = [3, 2, 1];
-      for (var g = 0; g < gaps.length && !chosen; g++) {
-        var gap = gaps[g];
-        var arr = [], prevR = -1e9, overflow = false;
-        for (var i = 0; i < items.length; i++) {
-          var it = items[i];
-          var s0 = Math.max(it.s0, state.w0), e0 = Math.min(it.e0, state.w1);
-          var x = (s0 - state.w0) / span * W;
-          var w = Math.max(MINW, (e0 - s0) / span * W);
-          if (x < prevR + gap) x = prevR + gap;
-          if (x + w > W) { overflow = true; break; }
-          arr.push([x, w, it]);
-          prevR = x + w;
-        }
-        if (!overflow) chosen = arr;
-      }
-      if (!chosen) {
-        chosen = items.map(function (it) {
-          var s0 = Math.max(it.s0, state.w0), e0 = Math.min(it.e0, state.w1);
-          var x = (s0 - state.w0) / span * W;
-          var w = Math.max(MINW, (e0 - s0) / span * W);
-          return [x, w, it];
-        });
-      }
-      chosen.forEach(function (seg) {
-        var el = document.createElement('div');
-        el.className = 'seg' + (state.active && seg[2].path === state.active.path ? ' active' : '');
-        el.style.left = seg[0] + 'px';
-        el.style.width = seg[1] + 'px';
-        el.title = fmtDate(seg[2].s0) + ' ' + fmtTime(seg[2].s0);
-        box.appendChild(el);
-      });
-    }
+    // 严格按时间比例绘制：x = 开始时间，宽度 = 时长（1 秒就是 1 秒的宽度）
+    items.forEach(function (it) {
+      var s0 = Math.max(it.s0, state.w0), e0 = Math.min(it.e0, state.w1);
+      var x = (s0 - state.w0) / span * W;
+      var w = (e0 - s0) / span * W;
+      if (w < 1) w = 1;
+      if (x + w > W) x = Math.max(0, W - w);
+      var el = document.createElement('div');
+      el.className = 'seg' + (state.active && it.path === state.active.path ? ' active' : '');
+      el.style.left = x + 'px';
+      el.style.width = w + 'px';
+      el.title = fmtDate(it.s0) + ' ' + fmtTime(it.s0) + ' ~ ' + fmtTime(it.e0) + ' (' + Math.round(it.e0 - it.s0) + 's)';
+      box.appendChild(el);
+    });
     for (var t = 0; t < 5; t++) {
       $('t' + t).textContent = tickLabel(epOfRatio(t / 4), t);
     }
