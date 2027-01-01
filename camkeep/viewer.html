@@ -297,7 +297,8 @@
     var span = state.w1 - state.w0;
     var d = new Date(ep * 1000);
     if (i === 4 && span <= 26 * 3600 && d.getHours() === 0 && d.getMinutes() === 0) return '24:00';
-    if (span > 30 * 3600) return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad(d.getHours()) + ':00';
+    var multi = dayKeyOf(state.w0) !== dayKeyOf(Math.max(state.w0, state.w1 - 1));
+    if (multi || span > 30 * 3600) return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
     return pad(d.getHours()) + ':' + pad(d.getMinutes());
   }
 
@@ -642,7 +643,9 @@
   function bindTimeline() {
     var tl = $('tl');
     var dragging = false, dragT = 0;
+    var panning = false, startX = 0, startW0 = 0, panSpan = 0, moved = false;
     var pinchStart = null;
+    var wheelTimer = null;
 
     function ratioFromX(clientX) {
       var r = tl.getBoundingClientRect();
@@ -654,9 +657,39 @@
       b.style.display = 'block';
       b.style.left = Math.max(60, Math.min(window.innerWidth - 60, x)) + 'px';
     }
+    function showRangeBubble() {
+      var b = $('bubble');
+      b.style.left = '50%';
+      b.textContent = fmtDate(state.w0) + ' ' + fmtTime(state.w0).slice(0, 5) + ' – ' + fmtDate(state.w1) + ' ' + fmtTime(state.w1).slice(0, 5);
+      b.style.display = 'block';
+    }
+    function setPanWindow(nw0, span) {
+      var nw1 = nw0 + span;
+      var now = nowSec();
+      if (nw1 > now) { nw1 = now; nw0 = nw1 - span; }
+      state.w0 = nw0; state.w1 = nw1; state.span = span; state.liveFull = false;
+      var ck = dayKeyOf((nw0 + nw1) / 2);
+      if (ck !== state.day) { state.day = ck; updateDayUI(); }
+    }
+    function endPan() {
+      if (state.mode === 'live') {
+        stopLive();
+        state.mode = 'browse';
+        state.active = null;
+        state.playEpoch = null;
+        $('modeBadge').classList.add('hidden');
+        $('hint').textContent = '点时间轴选时间播放 · 点 LIVE 回直播';
+      }
+      ensureRecordsForWindow();
+      drawTimeline(); updateCursor(); updateButtons(); updateDayUI();
+    }
+
     tl.addEventListener('pointerdown', function (ev) {
       if (ev.pointerType === 'touch' && tl.__touches === 2) return;
-      dragging = true;
+      dragging = true; moved = false; panning = false;
+      startX = ev.clientX;
+      startW0 = state.w0;
+      panSpan = state.w1 - state.w0;
       try { tl.setPointerCapture(ev.pointerId); } catch (e) {}
       dragT = epOfRatio(ratioFromX(ev.clientX));
       showBubble(dragT, ev.clientX);
@@ -664,18 +697,54 @@
     });
     tl.addEventListener('pointermove', function (ev) {
       if (!dragging) return;
-      dragT = epOfRatio(ratioFromX(ev.clientX));
-      showBubble(dragT, ev.clientX);
+      var dx = ev.clientX - startX;
+      if (!moved && Math.abs(dx) > 6) moved = true;
+      if (moved) {
+        panning = true;
+        var rw = tl.getBoundingClientRect().width || 1;
+        var dtime = -dx / rw * panSpan;
+        setPanWindow(startW0 + dtime, panSpan);
+        drawTimeline(); updateCursor();
+        showRangeBubble();
+      } else {
+        dragT = epOfRatio(ratioFromX(ev.clientX));
+        showBubble(dragT, ev.clientX);
+      }
     });
     tl.addEventListener('pointerup', function (ev) {
       if (!dragging) return;
       dragging = false;
       $('bubble').style.display = 'none';
-      jumpTo(dragT);
+      if (panning) {
+        panning = false; moved = false;
+        endPan();
+      } else {
+        moved = false;
+        jumpTo(dragT);
+      }
     });
-    tl.addEventListener('pointercancel', function () { dragging = false; $('bubble').style.display = 'none'; });
+    tl.addEventListener('pointercancel', function () { dragging = false; panning = false; moved = false; $('bubble').style.display = 'none'; });
 
-    var pts = {};
+    // desktop: 横向滚轮/触控板 = 平移窗口；纵向滚轮或 ctrl+滚轮 = 缩放
+    tl.addEventListener('wheel', function (ev) {
+      if (ev.ctrlKey || Math.abs(ev.deltaY) >= Math.abs(ev.deltaX)) {
+        ev.preventDefault();
+        changeSpan(ev.deltaY > 0 ? 1.25 : 0.8);
+      } else {
+        ev.preventDefault();
+        var rw = tl.getBoundingClientRect().width || 1;
+        var span = state.w1 - state.w0;
+        var dtime = ev.deltaX / rw * span;
+        setPanWindow(state.w0 + dtime, span);
+        drawTimeline(); updateCursor();
+        if (wheelTimer) clearTimeout(wheelTimer);
+        wheelTimer = setTimeout(function () {
+          wheelTimer = null;
+          if (state.mode === 'live') endPan(); else ensureRecordsForWindow();
+        }, 220);
+      }
+    }, { passive: false });
+
     function dist2(ev) {
       var a = ev.touches[0], b = ev.touches[1];
       return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
@@ -812,16 +881,16 @@
     v.addEventListener('timeupdate', function () {
       if (!state.active) return;
       state.playEpoch = state.active.s0 + (v.currentTime || 0);
-      // 播放中指针接近窗口边缘时平移窗口（缩放后看细节时用）
+      // 播放中指针接近窗口边缘时平移窗口（缩放后看细节时用）；用户手动拖走时间轴后不再强行拉回
       var w = state.w1 - state.w0;
       var pad = w * 0.02;
-      if (state.playEpoch > state.w1 - pad) {
+      if (state.playEpoch > state.w1 - pad && state.playEpoch <= state.w1 + w * 0.1) {
         state.w0 = state.playEpoch - w * 0.9;
         state.w1 = state.w0 + w;
         state.span = w;
         state.liveFull = false;
         ensureRecordsForWindow(); drawTimeline();
-      } else if (state.playEpoch < state.w0 + pad) {
+      } else if (state.playEpoch < state.w0 + pad && state.playEpoch >= state.w0 - w * 0.1) {
         state.w0 = state.playEpoch - w * 0.1;
         state.w1 = state.w0 + w;
         state.span = w;
