@@ -125,7 +125,7 @@
       <button id="playBtn" class="primary" title="播放/暂停">▶</button>
       <button id="nextEv" title="下一个事件">⏭</button>
       <button id="dlBtn" class="dl" title="下载当前正在播放的这段录像" disabled>⬇ 下载本段</button>
-      <button id="liveBtn" class="live" title="回到直播">● LIVE</button>
+      <button id="liveBtn" class="live" title="回到现在（直播）">● 现在</button>
       <button id="fsBtn" title="全屏">⛶</button>
     </div>
     <div class="bar sub">
@@ -678,7 +678,7 @@
         state.active = null;
         state.playEpoch = null;
         $('modeBadge').classList.add('hidden');
-        $('hint').textContent = '点时间轴选时间播放 · 点 LIVE 回直播';
+        $('hint').textContent = '点时间轴选时间播放 · 点「现在」回直播';
       }
       ensureRecordsForWindow();
       drawTimeline(); updateCursor(); updateButtons(); updateDayUI();
