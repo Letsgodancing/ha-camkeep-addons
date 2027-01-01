@@ -148,7 +148,8 @@
 #recordPanel iframe[data-ck-viewer-iframe] { width: 100%; border: 0; display: block; border-radius: 10px; background: #000; }
 iframe[data-ck-viewer-iframe].ck-fs { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100dvh !important; max-width: none !important; z-index: 2147483000 !important; border-radius: 0 !important; background: #000; }
 body.ck-viewer-fs { overflow: hidden !important; }
-#ck-back-to-viewer { position: fixed; right: 14px; bottom: 86px; z-index: 2147483000; display: none; padding: 9px 14px; border-radius: 999px; background: rgba(15,23,42,.92); color: #f1f5f9; border: 1px solid #3b82f6; font-size: 13px; font-weight: 700; box-shadow: 0 6px 20px rgba(0,0,0,.35); cursor: pointer; }
+#ck-back-to-viewer { position: fixed; left: 50%; transform: translateX(-50%); bottom: 88px; z-index: 2147483000; display: none; padding: 13px 26px; border-radius: 999px; background: linear-gradient(135deg, #3b82f6, #2563eb); color: #ffffff; border: 1px solid rgba(147,197,253,.65); font-size: 15px; font-weight: 800; letter-spacing: .3px; box-shadow: 0 10px 28px rgba(37,99,235,.55); cursor: pointer; white-space: nowrap; }
+#ck-back-to-viewer:active { transform: translateX(-50%) scale(.96); }
 </style>
 <script id="camkeep-viewer-embed-js">
 (function () {
@@ -193,7 +194,7 @@ body.ck-viewer-fs { overflow: hidden !important; }
         btn = document.createElement('button');
         btn.id = 'ck-back-to-viewer';
         btn.type = 'button';
-        btn.textContent = '← 时间轴';
+        btn.textContent = '← 返回时间轴';
         btn.onclick = function () { showOriginalPanel(false); };
         document.body.appendChild(btn);
       }
